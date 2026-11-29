@@ -313,3 +313,20 @@ body.reduce-motion .iv-badge { transform: none; }
 .bubble.docked .bubble-body p { font-size: 15px; line-height: 1.45; }
 .bubble.docked .bubble-body b { font-size: 12px; }
 @media (max-width: 1100px) { .bubble.docked { transform: translateX(-50%); top: auto; bottom: 14px; } }
+
+/* ---------- second pass: fewer things on screen at once ---------- */
+/* the progress already lives in the top bar */
+.success-card .fragments { display: none; }
+/* room map: quiet until you reach for it */
+.standpoints > * { opacity: 0.6; transition: opacity 0.2s; }
+.standpoints:hover > *, .standpoints:focus-within > * { opacity: 1; }
+/* empty drop slot: just the outline, the panel subtitle already says "drag" */
+.drop-slot { border: 1.5px dashed rgba(196, 218, 228, 0.18); min-height: 56px; }
+.drop-slot:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+/* Ping's earlier lines: folded, one tap away */
+details.hint-ping { padding: 8px 12px; }
+details.hint-ping > summary { cursor: pointer; list-style: none; margin: 0; }
+details.hint-ping > summary::-webkit-details-marker { display: none; }
+details.hint-ping > summary::after { content: ' ›'; }
+details.hint-ping[open] > summary::after { content: ' ⌄'; }
+details.hint-ping[open] > summary { margin-bottom: 6px; }

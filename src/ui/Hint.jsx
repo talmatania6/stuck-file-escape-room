@@ -48,14 +48,14 @@ export function HintPanel() {
         })}
       </ol>
       {inRoom && pingHints.length > 0 && (
-        <div className="hint-ping">
-          <span className="hint-ping-title">כיוון מפינג</span>
+        <details className="hint-ping">
+          <summary className="hint-ping-title">מה פינג אמרה בחדר</summary>
           {pingHints.map((t) => <p key={t}>{t}</p>)}
-        </div>
+        </details>
       )}
       {inRoom && (
         <button type="button" className="link-btn hint-more" onClick={() => { setOpen(false); useUI.getState().setHelpOpen(true); }}>
-          עדיין תקועים? שאלה לפינג (חינם) או רמז מגליץ׳ (2 דק׳)
+          תקועים? לשאול את פינג (חינם) או רמז מגליץ׳ (2 דק׳)
         </button>
       )}
     </aside>

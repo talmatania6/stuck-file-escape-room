@@ -185,8 +185,8 @@ export function MatchBoard({ items, targets, solution, checkLabel = 'בדיקה'
                   {state === 'ok' && stampOnOk && <span className="stamp">אושר</span>}
                 </button>
               ) : (
-                <button type="button" className="drop-slot" onClick={() => picked && place(picked, t.id)} disabled={!picked}>
-                  {picked ? 'לשים כאן' : 'גררו לכאן'}
+                <button type="button" className="drop-slot" onClick={() => picked && place(picked, t.id)} disabled={!picked} aria-label={picked ? 'לשים כאן' : 'מקום ריק'}>
+                  {picked ? 'לשים כאן' : ''}
                 </button>
               )}
             </div>
