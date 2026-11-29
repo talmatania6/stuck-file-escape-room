@@ -2,7 +2,7 @@
 // They are optional: a "להיזכר בחומר" button in each room's top bar opens the video,
 // and the 30-minute clock stops while it plays.
 import { useEffect, useRef, useState } from 'react';
-import { useGame, useUI, roomFlag } from '../game/store';
+import { useGame, useUI } from '../game/store';
 import { ROOMS, layerLabel } from '../game/rooms';
 import { getCtx } from '../audio/audio';
 import { stopVoice } from '../audio/voice';
@@ -24,7 +24,8 @@ export const LAYER_VIDEO_TEXT = {
 /** The top-bar button. The first time in each room it glows for a moment, with a short nudge. */
 export function LayerVideoButton({ n }) {
   const open = useUI((s) => s.openVideo);
-  const seen = useGame((s) => roomFlag(s, n, 'videoTip'));
+  // the nudge is shown once in the whole game (the first room you enter), not in every room
+  const seen = useGame((s) => Object.values(s.roomState || {}).some((r) => r && r.videoTip));
   const tourDone = useGame((s) => s.tourDone);
   const [nudge, setNudge] = useState(false);
   useEffect(() => {

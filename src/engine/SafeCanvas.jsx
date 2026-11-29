@@ -38,10 +38,11 @@ class SceneBoundary extends Component {
  * struggling, it steps the graphics level down once (high → medium → low) so the game
  * runs smoothly, and tells the player. Only when "automatic quality" is on.
  */
+let toldQuality = false;
 function AutoQuality() {
   // Watches the frame rate the whole time (not only at the start): every few seconds, if this
   // computer can't keep up, the graphics go one level down – until the game runs smoothly.
-  const s = useRef({ t: 0, frames: 0, worst: 0, told: false });
+  const s = useRef({ t: 0, frames: 0, worst: 0 });
   useFrame((_, dt) => {
     const st = s.current;
     if (!useSettings.getState().autoQuality || document.hidden) { st.t = 0; st.frames = 0; return; }
@@ -58,9 +59,10 @@ function AutoQuality() {
     if (floor && fps < floor) {
       stepDownQuality();
       logInfo('auto quality', `${Math.round(fps)} fps on "${q}" → "${useSettings.getState().quality}"`);
-      if (!st.told) {
-        st.told = true;
-        useUI.getState().toast('הגרפיקה הותאמה למחשב הזה כדי שהמשחק ירוץ חלק. תוכלו לשנות את ההגדרות בהתאם למה שנוח כם.');
+      // say it once per visit, and only in the hall or a room (never over the intro film or the opening screen)
+      if (!toldQuality && ['hub', 'room'].includes(useGame.getState().screen)) {
+        toldQuality = true;
+        useUI.getState().toast('הגרפיקה הותאמה למחשב הזה כדי שהמשחק ירוץ חלק. אפשר לשנות את זה בהגדרות.');
       }
     }
   });

@@ -77,7 +77,7 @@ export function StartScreen() {
               <input id="team" value={team} onChange={(e) => setTeam(e.target.value)} placeholder="למשל: הנתבים העליזים" maxLength={40} autoComplete="off" />
               <button type="submit" className="btn">הבא</button>
             </div>
-            <p className="fine">לפני שמתחילים, הסבר קצר איך משחקים. השעון עוד לא רץ.</p>
+            <p className="fine">קודם סרטון קצר. השעון עוד לא רץ.</p>
           </form>
         )}
       </div>

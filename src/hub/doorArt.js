@@ -4,20 +4,14 @@ import * as THREE from 'three';
 // part of the door itself, plus a line-drawn motif hinting at what the layer does.
 
 export const LAYERS = [
-  { n: 1, en: 'PHYSICAL', accent: '#d08a4c' },
-  { n: 2, en: 'DATA LINK', accent: '#86a4c0' },
-  { n: 3, en: 'NETWORK', accent: '#5fae8e' },
-  { n: 4, en: 'TRANSPORT', accent: '#cf7b42' },
-  { n: 5, en: 'SESSION', accent: '#c08a62' },
-  { n: 6, en: 'PRESENTATION', accent: '#a882c9' },
-  { n: 7, en: 'APPLICATION', accent: '#d9b25f' },
+  { n: 1, en: 'PHYSICAL', accent: '#F08A24' },
+  { n: 2, en: 'DATA LINK', accent: '#6FA8DC' },
+  { n: 3, en: 'NETWORK', accent: '#3FC48F' },
+  { n: 4, en: 'TRANSPORT', accent: '#F2763A' },
+  { n: 5, en: 'SESSION', accent: '#E0975A' },
+  { n: 6, en: 'PRESENTATION', accent: '#9B7BFF' },
+  { n: 7, en: 'APPLICATION', accent: '#F2C14E' },
 ];
-
-const STATE_STYLE = {
-  locked: { num: '#9aa5b1', label: 'נעול', band: '#3a3022', bandText: '#FFB547' },
-  active: { num: '#ffffff', label: 'פתוח · היכנסו', band: '#0f3a40', bandText: '#7fe6f0' },
-  done: { num: '#9fe7cf', label: 'תוקן', band: '#123a2e', bandText: '#65CDAA' },
-};
 
 function motif(g, n, x, y, w, h, color) {
   g.save();
@@ -113,64 +107,79 @@ function motif(g, n, x, y, w, h, color) {
   g.restore();
 }
 
-/** Full door face as a canvas texture (512 x 1024). */
+/** Full door face as a canvas texture (512 x 1024). Flat, typographic, one accent colour. */
 export function doorTexture(layer, state) {
-  const st = STATE_STYLE[state];
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 1024;
   const g = c.getContext('2d');
-  // brushed charcoal metal
-  const grad = g.createLinearGradient(0, 0, 512, 0);
-  grad.addColorStop(0, '#1d2126');
-  grad.addColorStop(0.5, '#2a2f35');
-  grad.addColorStop(1, '#1d2126');
-  g.fillStyle = grad;
+  const locked = state === 'locked';
+  const done = state === 'done';
+  const accent = done ? '#5fd3a8' : locked ? '#7d8893' : layer.accent;
+  // flat dark face, a little lighter at the top
+  const bg = g.createLinearGradient(0, 0, 0, 1024);
+  bg.addColorStop(0, locked ? '#171b20' : '#161d23');
+  bg.addColorStop(1, '#0d1115');
+  g.fillStyle = bg;
   g.fillRect(0, 0, 512, 1024);
-  for (let i = 0; i < 700; i++) {
-    g.strokeStyle = `rgba(255,255,255,${Math.random() * 0.03})`;
-    const yy = Math.random() * 1024;
-    g.beginPath(); g.moveTo(0, yy); g.lineTo(512, yy); g.stroke();
-  }
   // centre seam where the leaves meet
-  g.fillStyle = 'rgba(0,0,0,0.6)';
-  g.fillRect(254, 0, 4, 1024);
-  // number plate
-  g.fillStyle = 'rgba(0,0,0,0.35)';
-  g.fillRect(36, 40, 440, 300);
-  g.strokeStyle = 'rgba(255,255,255,0.12)';
-  g.lineWidth = 2;
-  g.strokeRect(36, 40, 440, 300);
-  g.fillStyle = layer.accent;
-  g.fillRect(36, 40, 440, 8);
-  g.textAlign = 'center';
+  g.fillStyle = 'rgba(0,0,0,0.55)';
+  g.fillRect(255, 0, 2, 1024);
+  // edge light along the outer edge, in the layer colour (brighter on the open door)
+  g.fillStyle = accent;
+  g.globalAlpha = locked ? 0.35 : 1;
+  g.fillRect(0, 0, 10, 1024);
+  g.globalAlpha = 1;
+
+  const L = 54; // left margin – the type hangs off this line
+  g.textAlign = 'left';
   g.textBaseline = 'alphabetic';
-  g.fillStyle = '#c9d2da';
-  g.font = '500 44px Rubik, sans-serif';
-  g.fillText('L A Y E R', 256, 112);
-  g.fillStyle = st.num;
-  g.font = '700 190px Rubik, sans-serif';
-  g.fillText(String(layer.n).padStart(2, '0'), 256, 290);
-  // name
-  g.fillStyle = state === 'locked' ? '#b9c3cc' : '#ffffff';
-  let size = 66;
+  g.direction = 'ltr';
+  g.fillStyle = accent;
+  g.font = '600 30px Rubik, sans-serif';
+  g.fillText('L A Y E R', L, 96);
+  // the number, big
+  g.fillStyle = locked ? '#8a96a2' : done ? '#5fd3a8' : '#ffffff';
+  g.font = '700 250px Rubik, sans-serif';
+  g.fillText(String(layer.n).padStart(2, '0'), L - 10, 318);
+  // the English name
+  g.fillStyle = locked ? '#9aa5b0' : '#ffffff';
+  let size = 60;
   g.font = `700 ${size}px Rubik, sans-serif`;
-  while (g.measureText(layer.en).width > 440 && size > 30) {
+  while (g.measureText(layer.en).width > 410 && size > 28) {
     size -= 2;
     g.font = `700 ${size}px Rubik, sans-serif`;
   }
-  g.fillText(layer.en, 256, 420);
-  g.fillStyle = layer.accent;
-  g.fillRect(206, 444, 100, 5);
-  // motif
-  motif(g, layer.n, 36, 500, 440, 300, state === 'locked' ? 'rgba(180,190,200,0.55)' : layer.accent);
-  // status band
-  g.fillStyle = st.band;
-  g.fillRect(36, 880, 440, 84);
-  g.fillStyle = st.bandText;
-  g.font = '700 44px Heebo, sans-serif';
+  g.fillText(layer.en, L, 404);
+  g.fillStyle = accent;
+  g.fillRect(L, 436, 120, 6);
+  // the motif, quieter, as an illustration under the title
+  g.globalAlpha = locked ? 0.4 : 0.85;
+  motif(g, layer.n, 36, 520, 440, 300, accent);
+  g.globalAlpha = 1;
+  // status
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
   g.direction = 'rtl';
-  g.fillText(st.label, 256, 938);
+  g.font = '700 42px Heebo, sans-serif';
+  if (state === 'active') {
+    g.fillStyle = '#22C3D3';
+    g.fillRect(36, 880, 440, 92);
+    g.fillStyle = '#04191c';
+    g.fillText('פתוח · היכנסו', 256, 928);
+  } else if (done) {
+    g.strokeStyle = '#5fd3a8';
+    g.lineWidth = 4;
+    g.strokeRect(38, 882, 436, 88);
+    g.fillStyle = '#5fd3a8';
+    g.fillText('✓ תוקן', 256, 928);
+  } else {
+    g.strokeStyle = 'rgba(255,181,71,0.55)';
+    g.lineWidth = 3;
+    g.strokeRect(38, 882, 436, 88);
+    g.fillStyle = '#FFB547';
+    g.fillText('נעול', 256, 928);
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;

@@ -46,7 +46,7 @@ export function HelpPanel({ roomN }) {
     const t = q.trim();
     if (!t) return;
     const reply = inHub
-      ? 'באולם צריך למצוא את הדלת המוארת וללחוץ עליה. הכפתור ״לדלת הפעילה״ יכוון אתכם אליה.'
+      ? 'מסתכלים על הדלת המוארת ולוחצים Enter (או קליק עליה). הכפתור ״לדלת הפעילה״ למעלה מסובב אתכם אליה.'
       : answer(room, t);
     setMsgs((m) => [...m, { from: 'p', text: t }, { from: 'c', text: reply }]);
     setText('');
@@ -87,7 +87,7 @@ export function HelpPanel({ roomN }) {
           <input id="help-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="כתבו שאלה…" autoComplete="off" />
           <button type="submit" className="btn small">שאלה</button>
         </form>
-        <p className="fine">תשובות מוכנות מראש לפי מילות מפתח, לא בינה מלאכותית חיה.</p>
+        <p className="fine">התשובות מוכנות מראש, לא בינה מלאכותית.</p>
       </section>
       {!inHub && (
         <section className="help-hints">
@@ -207,8 +207,13 @@ export function SuccessCard({ roomN, onBack }) {
             <span key={n} className={`frag ${solved.includes(n) ? 'on' : ''} ${n === roomN ? 'new' : ''}`} />
           ))}
         </div>
-        <span className="kicker">{layerLabel(room.n)} · {room.en} · תוקן</span>
-        <h2>{room.lines.solved}</h2>
+        <div className="sc-head">
+          <span className="sc-num" aria-hidden="true">{String(room.n).padStart(2, '0')}</span>
+          <div>
+            <span className="kicker">{layerLabel(room.n)} · {room.en} · תוקן</span>
+            <h2>{room.lines.solved}</h2>
+          </div>
+        </div>
         <p className="learned"><b>מה למדנו:</b> {room.learn}</p>
         <div className="row">
           <button type="button" className="btn" onClick={onBack}>חזרה לאולם הליבה</button>
@@ -223,13 +228,17 @@ export function SuccessCard({ roomN, onBack }) {
 
 export function TimeUp() {
   const game = useGame();
-  const [now, setNow] = useState(Date.now());
+  // checks the clock in the background; only re-renders once, when time is actually up
+  const [up, setUp] = useState(false);
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 500);
+    const id = setInterval(() => {
+      const s = useGame.getState();
+      setUp(Boolean(s.startedAt) && !s.finishedAt && remainingMs(s) <= 0);
+    }, 500);
     return () => clearInterval(id);
   }, []);
   if (!game.startedAt || game.practice || game.finishedAt || !['hub', 'room'].includes(game.screen)) return null;
-  if (remainingMs(game, now) > 0) return null;
+  if (!up || remainingMs(game) > 0) return null;
   return (
     <div className="overlay" role="alertdialog" aria-modal="true" aria-label="הזמן נגמר">
       <div className="modal">

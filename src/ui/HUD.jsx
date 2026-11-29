@@ -12,7 +12,8 @@ import { usePointer } from '../game/settings';
 export function useNow(ms = 250) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), ms);
+    // tick often enough to stay on the second, but only re-render when the second changes
+    const id = setInterval(() => setNow((prev) => (Math.floor(Date.now() / 1000) === Math.floor(prev / 1000) ? prev : Date.now())), ms);
     return () => clearInterval(id);
   }, [ms]);
   return now;
@@ -22,9 +23,10 @@ export function Timer() {
   const game = useGame();
   const now = useNow();
   const rem = remainingMs(game, now);
+  const level = rem > 10 * 60000 ? 0 : rem > 5 * 60000 ? 1 : 2;
   useEffect(() => {
-    setTension(rem > 10 * 60000 ? 0 : rem > 5 * 60000 ? 1 : 2);
-  }, [rem]);
+    setTension(level);
+  }, [level]);
   if (game.practice) return <span className="timer practice">מצב תרגול</span>;
   return (
     <span className={`timer ${rem < 5 * 60000 ? 'urgent' : ''}`} role="timer" aria-label={`זמן שנותר ${formatTime(rem)}`}>
@@ -129,7 +131,7 @@ export function HUD({ room }) {
       </div>
       <div className="hud-actions">
         {!inRoom && next && (
-          <button type="button" className="hud-btn" onClick={() => lookAt(doorPos(next))}>
+          <button type="button" className="hud-btn compass-btn" onClick={() => lookAt(doorPos(next))}>
             <IconCompass />
             <span>לדלת הפעילה</span>
           </button>

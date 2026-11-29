@@ -21,7 +21,7 @@
 }
 
 /* nothing over the canvas blurs the canvas */
-.hud, .standpoints, .side-panel, .bubble, .bubble-mini, .hint-pop, .toast, .lock-hint, .key-prompt, .coach, .lv-overlay, .settings-panel { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.hud, .standpoints, .side-panel, .bubble, .bubble-mini, .hint-pop, .toast, .lock-hint, .key-prompt, .coach, .lv-overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
 /* ---------- buttons ---------- */
 .btn { min-height: 48px; padding: 0 26px; border-radius: 999px; background: var(--cyan); color: #04191c; font-weight: 700; box-shadow: none !important; }
@@ -285,9 +285,9 @@ input:focus { border-color: var(--cyan); outline: none; }
 
 /* "reduce motion" turns animations off, so anything that only appeared through an animation must be visible on its own */
 body.reduce-motion .v-journey li { opacity: 1; transform: none; }
-body.reduce-motion .bubble-body p.words span, body.reduce-motion .iv-subs p span { opacity: 1; filter: none; }
-body.reduce-motion .iv-outline, body.reduce-motion .iv-tag { opacity: 1; }
-body.reduce-motion .iv-badge { transform: none; }
+body.reduce-motion .bubble-body p.words span { opacity: 1; filter: none; }
+
+
 
 /* ---------- start screen: one strong number, no boxes ---------- */
 .start-panel { gap: 26px; }
@@ -351,3 +351,178 @@ details.hint-ping[open] > summary { margin-bottom: 6px; }
 /* "Enter · להיכנס" – a little bigger so it reads at a glance */
 .key-prompt { font-size: 16px; padding: 9px 18px 9px 10px; }
 .key-prompt kbd { min-width: 56px; background: var(--cyan); }
+
+/* =====================================================================
+   Third pass – one recurring detail ties the screens together:
+   the layer number in its room colour, and one "clipped" corner on every panel,
+   on the side where the number sits / where the panel comes from. CSS only.
+   ===================================================================== */
+:root { --r-cut: 6px; }
+
+/* puzzle panel: big layer number instead of the small colour tab */
+.device { border-start-start-radius: var(--r-cut); }
+.device::after { display: none; }
+.device-head { align-items: center; gap: 16px; }
+.device-num { flex: none; font: 700 56px/0.8 Rubik, Heebo, system-ui, sans-serif; letter-spacing: -0.04em; color: var(--tone); font-variant-numeric: tabular-nums; padding-inline-end: 16px; border-inline-end: 1px solid var(--hair); align-self: stretch; display: flex; align-items: center; }
+.device-titles strong { font-size: 25px; }
+.device-titles small { margin-top: 4px; font-size: 14.5px; }
+
+/* success: the same number, in green */
+.success-card { border-start-start-radius: var(--r-cut); }
+.success-card::after { display: none; }
+.sc-head { display: flex; align-items: center; gap: 18px; }
+.sc-num { flex: none; font: 700 64px/0.8 Rubik, Heebo, system-ui, sans-serif; letter-spacing: -0.04em; color: var(--ok); font-variant-numeric: tabular-nums; padding-inline-end: 18px; border-inline-end: 1px solid var(--hair); align-self: stretch; display: flex; align-items: center; }
+.sc-head .kicker { display: block; margin-bottom: 4px; }
+.success-card .learned { color: var(--t2); }
+
+/* side panels and the hint: the clipped corner faces the edge / button they come from */
+.side-panel { border-start-start-radius: var(--r-cut); }
+.hint-pop { border-start-end-radius: var(--r-cut); border-top: 0; }
+.hint-pop::before { content: ''; position: absolute; top: 0; inset-inline-end: 22px; width: 40px; height: 2px; background: var(--warn); }
+
+/* room 1: the code line is a line, not a box; "delete" looks like a key */
+.code-input { background: transparent; border-radius: 0; }
+.digit-pad button.small { min-height: 44px; align-self: center; border: 1px solid var(--hair-2); border-radius: 999px; padding: 0 18px; }
+
+/* rooms 2 & 7: no box inside a box – the drop slot is the target */
+.match-target { border: 0; background: transparent; padding: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.match-target.ready, .match-target.over { background: transparent; }
+.match-target .drop-slot { min-height: 64px; }
+.match-target.over .drop-slot { border-color: var(--cyan); background: rgba(67, 217, 232, 0.06); }
+.match-target.ok .drop-slot, .match-target.ok .match-item { outline: 2px solid var(--ok); outline-offset: 2px; }
+.match-target.bad .match-item { outline: 2px solid var(--crit); outline-offset: 2px; }
+.target-head { padding-inline: 2px; }
+
+/* room 3: the three routes read as one choice, not three cards */
+.route-list { gap: 0; border-top: 1px solid var(--hair); }
+.route-btn { border: 0; border-radius: 0; border-inline-start: 1px solid var(--hair); background: transparent; padding: 12px 16px; }
+.route-btn:first-child { border-inline-start: 0; }
+.route-btn:hover { background: rgba(255, 255, 255, 0.03); }
+.route-btn.on { background: rgba(67, 217, 232, 0.08); box-shadow: inset 0 2px 0 var(--cyan); }
+
+/* room 6: the key reads as a legend, not nine buttons */
+.cipher-key { gap: 4px 18px; justify-content: center; }
+.cipher-key span { background: transparent; padding: 4px 2px; border-radius: 0; font-size: 20px; }
+
+/* journal: the clues of a room on one sheet of paper */
+.journal-entry { margin: 0; border-radius: 0; box-shadow: none; }
+.journal-entry + .journal-entry { border-top: 1px solid rgba(27, 36, 48, 0.12); }
+.journal-page h3 + .journal-entry, .journal-page > .journal-entry:first-of-type { border-start-start-radius: 14px; border-start-end-radius: 14px; }
+.journal-page > .journal-entry:last-child { border-end-start-radius: 14px; border-end-end-radius: 14px; }
+/* help: the panel hugs its content instead of running the full height */
+.help-panel { bottom: auto; max-height: calc(100vh - 196px); }
+.help-panel .help-msgs { min-height: 72px; }
+.help-panel .fine { color: var(--t3); font-size: 12px; }
+/* room 4: the packets start where the reading starts, and the UDP clock is readable at a glance */
+.packets { direction: rtl; gap: 10px; }
+.countdown { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.quiz-head { align-items: baseline; }
+
+/* =====================================================================
+   Fourth pass – "console" puzzles in the light colours of the layer videos.
+   The puzzle opens as a full-height console on the reading side (right);
+   the room stays visible on the left, and so do the timer and the hint.
+   Flat colours only: no blur, no new shadows beyond one soft drop.
+   ===================================================================== */
+.device, .success-card, .hint-pop, .side-panel, .modal, .more-menu, .tour-card {
+  --s1: #F3F6F8; --s2: #E7EDF0; --s3: #DAE3E7;
+  --t1: #0D1820; --t2: #43535D; --t3: #6F808A;
+  --hair: rgba(13, 24, 32, 0.10); --hair-2: rgba(13, 24, 32, 0.20);
+  --cyan: #0E9EAE;
+  --text: #0D1820; --muted: #5C6C76; --line: rgba(13, 24, 32, 0.12); --line-2: rgba(13, 24, 32, 0.22);
+  --text-primary: #0D1820; --text-secondary: #43535D; --ui-border: rgba(13, 24, 32, 0.14);
+  --accent: #0E9EAE; --accent-cyan: #0E9EAE;
+  color-scheme: light; color: var(--t1);
+}
+/* tones that read on a light background */
+.device.tone-amber { --tone: #D9731A; } .device.tone-green { --tone: #1F9A6E; } .device.tone-rust { --tone: #C25E22; }
+.device.tone-copper { --tone: #B0622F; } .device.tone-violet { --tone: #7A55E0; } .device.tone-gold { --tone: #B98512; } .device.tone-steel { --tone: #3C78A8; }
+
+/* the console */
+.device-overlay { justify-content: flex-start; align-items: stretch; padding: 0; background: linear-gradient(to left, rgba(3, 6, 9, 0.78), rgba(3, 6, 9, 0.18) 75%); }
+.device, .device.wide, .device.wide:has(.clue-rail) {
+  width: clamp(560px, 60vw, 880px); max-height: none; height: 100%; margin: 0; overflow-y: auto;
+  padding: 40px 44px 36px; border-radius: 0; border-start-end-radius: 30px; border-end-end-radius: 30px;
+  background: var(--s1); box-shadow: 0 0 80px rgba(0, 0, 0, 0.45);
+  animation: consoleIn 260ms var(--ease-out-cubic) both;
+}
+.device.wide:has(.clue-rail) { width: clamp(640px, 70vw, 1040px); }
+@keyframes consoleIn { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+.device::after { display: none; }
+.device-head { align-items: flex-end; gap: 22px; padding-bottom: 22px; margin-bottom: 6px; border-bottom: 1px solid var(--hair); }
+.device-num { font-size: 96px; line-height: 0.74; letter-spacing: -0.05em; border: 0; padding: 0; align-self: flex-end; }
+.device-titles { display: flex; flex-direction: column; gap: 2px; }
+.device-en { font: 600 12px/1 Rubik, Heebo, system-ui, sans-serif; letter-spacing: 0.22em; color: var(--tone); margin-bottom: 6px; text-align: right; }
+.device-titles strong { font-size: 30px; letter-spacing: -0.5px; line-height: 1.1; }
+.device-titles small { font-size: 15px; color: var(--t2); margin-top: 6px; }
+.device-head .icon-btn, .device-head .hint-btn { align-self: flex-start; }
+.device .icon-btn { background: var(--s2); color: var(--t1); }
+.device-head .hint-btn { background: transparent; border: 1px solid var(--hair-2); color: #B9700F; }
+.device-body { flex: 1; }
+.device input { background: #fff; color: var(--t1); border: 1px solid var(--hair-2); }
+.device input::placeholder { color: var(--t3); }
+.device input:focus { border-color: var(--tone); }
+.device .btn { background: var(--t1); color: #fff; }
+.device .btn:hover { background: #1d2c36; }
+.device .btn.ghost { background: transparent; color: var(--t1); border: 1px solid var(--hair-2); }
+.clue-rail { border-inline-start-color: var(--hair); }
+.clue-rail details { color: var(--t2); }
+.clue-rail summary { color: var(--t1); }
+
+/* the docked bubble moves to the room side, under the top bar */
+.bubble.docked { left: 20px; top: 84px; transform: none; width: min(420px, 34vw); }
+@media (max-width: 1100px) { .bubble.docked { left: 12px; top: auto; bottom: 14px; transform: none; width: min(380px, 36vw); } }
+
+@media (max-width: 900px) {
+  .device, .device.wide, .device.wide:has(.clue-rail) { width: 100%; border-radius: 0; padding: 28px 22px; }
+  .device-num { font-size: 64px; }
+}
+
+/* light panels: fixes for things that were drawn for a dark background */
+.device .drop-slot, .match-target .drop-slot { border-color: rgba(13, 24, 32, 0.22); background: rgba(13, 24, 32, 0.03); color: var(--t2); }
+.device .drop-slot:not(:disabled) { border-color: var(--tone); color: var(--tone); }
+.match-target.over .drop-slot { border-color: var(--tone); background: rgba(13, 24, 32, 0.05); }
+.device .code-input { background: transparent; border: 0; border-bottom: 2px solid var(--hair-2); border-radius: 0; color: var(--t1); }
+.device .code-input:focus { border-bottom-color: var(--tone); }
+.device .digit-pad button { background: #fff; color: var(--t1); box-shadow: 0 1px 0 rgba(13, 24, 32, 0.08); }
+.device .digit-pad button:hover { background: var(--s2); }
+.device .digit-pad button.small { background: transparent; }
+.side-panel .icon-btn, .hint-pop .icon-btn, .success-card .icon-btn { background: var(--s2); color: var(--t1); }
+.help-form input, .side-panel input { background: #fff; color: var(--t1); border: 1px solid var(--hair-2); }
+.mail-row, .mail-body, .device .mail-form p { color: var(--t1); }
+
+/* buttons: the main action of every puzzle in the room's own colour – bold and easy to spot */
+.device .btn { background: var(--tone); color: #fff; font-weight: 700; letter-spacing: 0.01em; }
+.device .btn:hover { background: var(--tone); filter: brightness(1.08); }
+.device .btn:active { transform: translateY(1px); }
+.device .btn:disabled { filter: grayscale(0.6); opacity: 0.6; }
+.device .btn.ghost { background: transparent; color: var(--t1); border: 1.5px solid var(--hair-2); filter: none; }
+/* outside the puzzles: the turquoise of the videos, a notch brighter */
+.btn { background: #22C3D3; color: #04191c; }
+.btn:hover { background: #3fd3e1; }
+.success-card .btn:not(.ghost) { background: #0E9EAE; color: #fff; }
+
+/* hint steps on the light card */
+.hint-steps li { color: var(--t2); }
+.hint-steps li.now { color: var(--t1); font-weight: 500; }
+.hint-steps li.done { color: var(--t3); }
+.hint-steps li.now .hs-mark { border-color: #D9731A; color: #D9731A; }
+.hint-pop .hint-more { color: var(--t2); }
+.success-card .kicker { color: #1F9A6E; }
+
+/* Ping's bubble joins the light family; her coral stays as the accent line */
+.bubble { --t1: #0D1820; --t2: #43535D; --hair: rgba(13, 24, 32, 0.10); background: #F3F6F8; color: #0D1820; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4) !important; border-inline-start: 3px solid #E06A5E; }
+.bubble.anchored.side-right::before, .bubble.anchored.side-left::before { background: #F3F6F8; border-color: transparent; }
+.bubble-body b { color: #C2493E; }
+.bubble.glitch { border-inline-start-color: #D9731A; }
+.bubble.glitch .bubble-body b { color: #B9700F; }
+.bubble .icon-btn { background: #E7EDF0; color: #0D1820; border-color: transparent; }
+.bubble-next { background: #0D1820; color: #fff; }
+
+/* top bar: the two actions people look for are in colour */
+.hint-btn { background: #FFB547; color: #2a1a02; border-color: transparent; font-weight: 700; }
+.hint-btn:hover { background: #ffc466; border-color: transparent; }
+.hint-btn.on { background: #ffc466; }
+.hud-actions .hud-btn.compass-btn { background: #22C3D3; color: #04191c; border-color: transparent; font-weight: 700; }
+.hud-actions .hud-btn.compass-btn:hover { background: #3fd3e1; }
+.lv-btn { color: #7fe3ee; border-color: rgba(34, 195, 211, 0.45); }

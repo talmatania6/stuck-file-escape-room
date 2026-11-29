@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useGame, useUI } from '../game/store';
-import { JOURNAL } from '../game/rooms';
+import { JOURNAL, ROOMS } from '../game/rooms';
 import { sfx } from '../audio/audio';
 import { IconClose } from './Icons';
 import { HintButton } from './Hint';
@@ -35,6 +35,7 @@ function ClueRail({ ids }) {
  */
 export function Device({ title, subtitle, tone = 'steel', wide, clues, children, onClose }) {
   const close = useUI((s) => s.closeOverlay);
+  const room = useGame((s) => s.currentRoom);
   const done = onClose || close;
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && done();
@@ -45,7 +46,9 @@ export function Device({ title, subtitle, tone = 'steel', wide, clues, children,
     <div className="overlay device-overlay" role="dialog" aria-modal="true" aria-label={title}>
       <div className={`device tone-${tone} ${wide ? 'wide' : ''}`}>
         <div className="device-head">
+          {room && <span className="device-num" aria-hidden="true">{String(room).padStart(2, '0')}</span>}
           <div className="device-titles">
+            {room && <span className="device-en" dir="ltr">{room === 8 ? 'CONTROL' : (ROOMS.find((r) => r.n === room) || {}).en}</span>}
             <strong>{title}</strong>
             {subtitle && <small>{subtitle}</small>}
           </div>
@@ -129,7 +132,7 @@ export function MatchBoard({ items, targets, solution, checkLabel = 'בדיקה'
   return (
     <div className="match">
       <div className="match-tray" aria-label="פריטים לשיבוץ">
-        {free.length === 0 && <p className="muted small">כל הפריטים שובצו. עדיין אפשר להחליף בניהם אם התחרטתם.</p>}
+        {free.length === 0 && <p className="muted small">הכול במקום. אפשר עדיין להזיז לפני הבדיקה.</p>}
         {free.map((it) => (
           <button
             key={it.id}
