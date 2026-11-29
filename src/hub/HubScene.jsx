@@ -368,8 +368,8 @@ function Core({ solved, onActivate, celebrate }) {
 /* ------------------------------------------------------------------ */
 
 /**
- * Keyboard play: walking up to a door (and looking roughly at it) offers "E · להיכנס".
- * E / Enter then does exactly what clicking the door does.
+ * Keyboard play: looking at the lit door (or walking up to any door) offers "Enter · להיכנס".
+ * Enter (or E) then does exactly what clicking the door does.
  */
 function DoorReach({ solved, onDoor }) {
   const t = useRef(0);
@@ -387,9 +387,11 @@ function DoorReach({ solved, onDoor }) {
       const [x, , z] = doorPos(l.n);
       const dx = x - camera.position.x, dz = z - camera.position.z;
       const d = Math.hypot(dx, dz);
-      if (d > 3.6) continue;
       const facing = (dx * dir.x + dz * dir.z) / (d * Math.hypot(dir.x, dir.z) || 1);
-      if (facing < 0.72) continue; // within about 45° of the view
+      // the lit door answers from anywhere in the hall when you look straight at it;
+      // the others only when you stand in front of them
+      const open = doorState(l.n, solved) === 'active';
+      if (open ? d > 7.8 || facing < 0.9 : d > 3.6 || facing < 0.72) continue;
       if (!best || d < best.d) best = { n: l.n, en: l.en, d };
     }
     const k = useKeyAction.getState();

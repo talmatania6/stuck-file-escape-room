@@ -28,6 +28,7 @@ const fresh = {
   journalTipDone: false, // the "your clues are saved here" pointer
   adminFree: false, // admin: every door open
   tutorialDone: false,
+  hubGuideDone: false, // first time in the hall: how to look, walk and go through a door
 };
 
 /** Game progress – saved in localStorage so a page refresh doesn't lose anything. */
@@ -50,7 +51,7 @@ export const useGame = create(
         set({ screen });
       },
       enterRoom(n) {
-        set({ currentRoom: n, screen: 'room' });
+        set({ currentRoom: n, screen: 'room', hubGuideDone: true });
       },
       backToHub() {
         set({ screen: 'hub', currentRoom: null, hubEvent: null });
@@ -100,6 +101,9 @@ export const useGame = create(
       finishTutorial() {
         set({ tutorialDone: true });
       },
+      finishHubGuide() {
+        set({ hubGuideDone: true });
+      },
       finishTour() {
         set({ tourDone: true });
       },
@@ -109,7 +113,7 @@ export const useGame = create(
       /* ---- admin tools ---- */
       adminEnsureStarted() {
         const s = get();
-        if (!s.startedAt) set({ team: s.team || 'מנהל', startedAt: Date.now(), practice: true, tutorialDone: true, tourDone: true, journalTipDone: true });
+        if (!s.startedAt) set({ team: s.team || 'מנהל', startedAt: Date.now(), practice: true, tutorialDone: true, tourDone: true, journalTipDone: true, hubGuideDone: true });
       },
       adminGo(screen, room) {
         const s = get();

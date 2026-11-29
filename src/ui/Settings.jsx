@@ -179,9 +179,11 @@ export function ViewHint() {
   const busy = useUI((s) => Boolean(s.overlay) || s.helpOpen || s.journalOpen || s.successOpen || s.fading);
   const settings = usePointer((s) => s.settingsOpen);
   const hovered = useUI((s) => s.hovered);
+  const hubGuideOpen = useGame((s) => s.screen === 'hub' && !s.hubGuideDone && s.solved.length === 0);
   if (mode !== 'mouse') return null;
   if (locked) everLocked = true; // after the first time, the "click to look" tip has done its job
   if (locked) return <div className={`crosshair ${hovered ? 'on' : ''}`} aria-hidden="true" />;
   if (busy || settings || everLocked) return null;
+  if (hubGuideOpen) return null; // the hall guide already says how to look
   return <div className="lock-hint" role="status">לחצו על המסך כדי להסתכל עם העכבר · <kbd>Esc</kbd> משחרר</div>;
 }

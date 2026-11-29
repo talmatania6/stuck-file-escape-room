@@ -4,7 +4,7 @@ import { useUI } from '../game/store';
 import { usePointer } from '../game/settings';
 
 /**
- * Keyboard use: E or Enter does what a click would do on the thing in front of you.
+ * Keyboard use: Enter (or E) does what a click would do on the thing in front of you.
  * Two sources fill the slot: the object under the cursor / crosshair (any Interactable),
  * and in the hall, the door you are standing at. The hovered object wins.
  */
@@ -39,8 +39,15 @@ export function KeyActionPrompt() {
       e.preventDefault();
       a.run();
     };
+    // a HUD button clicked with the mouse keeps the focus, and Enter would press it again
+    // instead of going through the door: let go of that focus right after the click
+    const onUp = (e) => {
+      const b = e.target?.closest?.('.hud button, .standpoints button');
+      if (b) setTimeout(() => { if (document.activeElement === b) b.blur(); }, 0);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('pointerup', onUp);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerup', onUp); };
   }, []);
 
   useEffect(() => () => useKeyAction.setState({ hover: null, near: null }), []);
@@ -48,7 +55,7 @@ export function KeyActionPrompt() {
   if (!act || busy || settings) return null;
   return (
     <div className="key-prompt" role="status">
-      <kbd>E</kbd>
+      <kbd>Enter</kbd>
       <span>{act.label}</span>
     </div>
   );

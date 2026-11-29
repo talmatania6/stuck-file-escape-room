@@ -12,6 +12,7 @@ import { ViewHint, SettingsButton } from '../ui/Settings';
 import { PostFX } from '../engine/PostFX';
 import { SceneEnvironment } from '../engine/Environment';
 import { HubScene, HUB_STANDPOINTS } from '../hub/HubScene';
+import { HubGuide } from '../ui/HubGuide';
 import { HUD } from '../ui/HUD';
 import { HelpPanel, Journal, SuccessCard } from '../ui/Panels';
 import { Tutorial } from '../ui/Onboarding';
@@ -108,6 +109,7 @@ export function HubScreen() {
       </SafeCanvas>
       <HUD />
       <ViewHint />
+      <HubGuide />
       <KeyActionPrompt />
       <HelpPanel />
       <Journal />
