@@ -4,7 +4,7 @@ import { SafeCanvas } from '../engine/SafeCanvas';
 import { logError } from '../game/log';
 import { useGame, useUI, leaveRoom } from '../game/store';
 import { roomByNumber } from '../game/rooms';
-import { ROOM_MODULES } from '../rooms';
+import { useRoomModule, preloadRoom } from '../rooms';
 import { getCtx, setMuted, sfx, startMusic } from '../audio/audio';
 import { LookControls, fpsEvents } from '../engine/LookControls';
 import { useQuality } from '../game/settings';
@@ -39,9 +39,10 @@ export function StartScreen() {
   const newGame = useGame((s) => s.newGame);
   const setScreen = useGame((s) => s.setScreen);
   const [team, setTeam] = useState('');
+  const startDpr = useDpr();
   return (
     <div className="start-screen">
-      <SafeCanvas label="start" className="bg-canvas" camera={{ fov: 55, position: [2, 1.5, 2] }} dpr={[1, 1.5]} gl={GL}>
+      <SafeCanvas label="start" className="bg-canvas" camera={{ fov: 55, position: [2, 1.5, 2] }} dpr={startDpr} gl={GL}>
         <NoaScene />
         <PostFX strength={0.4} radius={0.3} threshold={1.15} vignette={0.2} />
       </SafeCanvas>
@@ -90,6 +91,11 @@ export function HubScreen() {
   useEffect(() => {
     useUI.getState().setStandpoint('center');
     useUI.getState().setSuccessOpen(false);
+    // fetch the next room's code while the team is still in the hall
+    const { solved } = useGame.getState();
+    const next = [1, 2, 3, 4, 5, 6, 7].find((k) => !solved.includes(k)) || 8;
+    const t = setTimeout(() => preloadRoom(next), 1500);
+    return () => clearTimeout(t);
   }, []);
   return (
     <div className="room-screen">
@@ -125,7 +131,7 @@ export function RoomScreen() {
   const n = useGame((s) => s.currentRoom);
   const solved = useGame((s) => s.solved.includes(n));
   const room = roomByNumber(n);
-  const mod = ROOM_MODULES[n];
+  const mod = useRoomModule(n);
   const wasSolved = useRef(solved);
 
   useEffect(() => {
@@ -152,6 +158,7 @@ export function RoomScreen() {
     }
   }, [solved, n]);
 
+  if (mod === undefined) return <div className={`room-screen room-${n} room-loading`} aria-busy="true" />;
   if (!mod) return <InvalidRoom n={n} />;
   const { Scene, Overlays } = mod;
   return (

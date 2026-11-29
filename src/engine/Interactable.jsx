@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber';
 import { useUI } from '../game/store';
 import { drag } from './LookControls';
 import { useKeyAction } from './KeyAction';
+import { useQuality } from '../game/settings';
 
 const HIGHLIGHT = '#3FD0E0';
 const REACH = 4.2; // metres – how close you must be to use an object in FPS mode
@@ -34,6 +35,7 @@ export function Interactable({ label, onActivate, standpoint, enabled = true, ch
   const { gl } = useThree();
   const setHovered = useUI((s) => s.setHovered);
   const setStandpoint = useUI((s) => s.setStandpoint);
+  const outlined = Boolean(useQuality().outline);
 
   useEffect(() => {
     if (!ref.current) return;
@@ -44,14 +46,14 @@ export function Interactable({ label, onActivate, standpoint, enabled = true, ch
       if (!o.userData._base) o.userData._base = { c: m.emissive.clone(), i: m.emissiveIntensity };
       if (hover && enabled) {
         m.emissive.set(HIGHLIGHT);
-        m.emissiveIntensity = 0.05;
+        m.emissiveIntensity = outlined ? 0.05 : 0.22; // no outline on lighter levels: a clearer tint instead
       } else {
         m.emissive.copy(o.userData._base.c);
         m.emissiveIntensity = o.userData._base.i;
       }
     });
     hoverOutline.objects = hover && enabled ? outlineMeshes(ref.current) : hoverOutline.objects.filter((o) => !isInside(o, ref.current));
-  }, [hover, enabled]);
+  }, [hover, enabled, outlined]);
 
   useEffect(() => () => { if (ref.current) hoverOutline.objects = hoverOutline.objects.filter((o) => !isInside(o, ref.current)); }, []);
 

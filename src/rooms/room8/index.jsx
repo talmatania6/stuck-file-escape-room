@@ -95,7 +95,6 @@ function SendOverlay() {
   const close = useUI((s) => s.closeOverlay);
   const speak = useUI((s) => s.speak);
   const say = useUI((s) => s.say);
-  const setJournalOpen = useUI((s) => s.setJournalOpen);
   const failed = useGame((s) => roomFlag(s, 8, 'failed'));
   const sent = useGame((s) => s.solved.includes(8));
   const hasCard = useGame((s) => s.journal.includes('r7-email'));
@@ -141,7 +140,7 @@ function SendOverlay() {
   };
 
   return (
-    <Device title="שליחת הקובץ" subtitle="תיבת הדואר של נועה · 23:59" tone="violet">
+    <Device title="שליחת הקובץ" subtitle="תיבת הדואר של נועה · 23:59" tone="violet" clues={failed ? ['r7-email'] : undefined}>
       <form className="mail" onSubmit={send}>
         <div className="mail-row">
           <label htmlFor="mail-to">אל</label>
@@ -153,11 +152,7 @@ function SendOverlay() {
         {failed && !sent && (
           <p className="muted small">
             אפשר לתקן את הכתובת בשדה ״אל״.{' '}
-            {hasCard ? (
-              <button type="button" className="link-btn inline" onClick={() => setJournalOpen(true)}>להשוות לכרטיס הסגל ביומן</button>
-            ) : (
-              'הכתובת הנכונה מופיעה על כרטיס סגל הקורס בקבלה (שכבה 7).'
-            )}
+            {hasCard ? 'הכרטיס של סגל הקורס מחכה בצד, להשוואה.' : 'הכתובת הנכונה מופיעה על כרטיס סגל הקורס בקבלה (שכבה 7).'}
           </p>
         )}
         <div className="device-actions">

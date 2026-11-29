@@ -56,6 +56,12 @@ export function Bubble() {
 
   // follow the companion on screen
   useLayoutEffect(() => {
+    if (docked && el.current) {
+      // a puzzle is open: drop the follow-the-companion position so the docked style takes over
+      // (otherwise the old inline position leaves the bubble sitting on top of the answer fields)
+      const st = el.current.style;
+      st.left = ''; st.top = ''; st.transform = '';
+    }
     if (!bubble || collapsed || docked) return;
     let raf;
     const place = () => {

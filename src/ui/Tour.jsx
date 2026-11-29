@@ -54,8 +54,8 @@ function Spotlight({ selector, title, text, step, total, onNext, onSkip, nextLab
 const ROOM_TOUR = [
   { selector: '.standpoints', title: 'מפת החדר', text: 'מעבר מהיר לכל אזור חשוב בחדר. אפשר לנוע גם עם מקשי W A S D או החיצים. החפצים עצמם מקבלים הילה כשעוברים עליהם.' },
   { selector: '.hud .timer', title: 'השעון', text: 'יש לכם 30 דקות לכל המשימה. השעון ממשיך לרוץ גם כשאתם נמצאים באולם ובין החדרים.' },
-  { selector: '.file-progress', title: 'הקובץ של נועה', text: 'כל שכבה שתתקנו משחררת חלק מהקובץ. כאן תראו כמה כבר התקדמתם.' },
-  { selector: '.hud-btn.help', title: 'נתקעתם?', text: 'כאן אפשר לשאול שאלות (בחינם) או לבקש רמז מגליץ׳, שעולה 2 דקות.' },
+  { selector: '.file-progress', title: 'הקובץ של נועה', text: 'כל שכבה שתתקנו מדליקה נקודה. כך רואים כמה כבר התקדמתם.' },
+  { selector: '.hud .hint-btn', title: 'נתקעתם?', text: 'כאן מקבלים כיוון. משם אפשר גם לשאול את פינג (בחינם) או לבקש רמז מגליץ׳ (2 דקות).' },
 ];
 
 /** First visit to room 1: a short tour of the screen, after the "turn around / click" coach marks. */

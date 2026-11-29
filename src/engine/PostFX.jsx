@@ -34,11 +34,8 @@ const GradeShader = {
     varying vec2 vUv;
     float rand(vec2 c) { return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
-      // lens: a hint of chromatic fringing that grows toward the edges (zero in the centre)
-      vec2 off = (vUv - 0.5) * dot(vUv - 0.5, vUv - 0.5) * uAberration * 4.0;
+      // one texture read per pixel (the chromatic fringing was dropped: 3 reads for an effect nobody noticed)
       vec4 c = texture2D(tDiffuse, vUv);
-      c.r = texture2D(tDiffuse, vUv + off).r;
-      c.b = texture2D(tDiffuse, vUv - off).b;
       // vignette – soft, ~10% at the corners, pulls the eye to the centre
       vec2 d = (vUv - 0.5) * vec2(1.1, 1.0);
       float v = smoothstep(0.85, 0.3, length(d));
@@ -60,7 +57,7 @@ const GradeShader = {
  * strength/radius/threshold tune the bloom; threshold is in linear HDR units,
  * so only emissive lights and screens (intensity > ~1) glow.
  */
-function PostFXPipeline({ strength = 0.45, radius = 0.25, threshold = 1.0, vignette = 0.14, ao = false, msaa = 4 }) {
+function PostFXPipeline({ strength = 0.45, radius = 0.25, threshold = 1.0, vignette = 0.14, ao = false, msaa = 2, outlines = true }) {
   const { gl, scene, camera, size } = useThree();
 
   const { composer, bloom, grade, outline } = useMemo(() => {
@@ -78,8 +75,11 @@ function PostFXPipeline({ strength = 0.45, radius = 0.25, threshold = 1.0, vigne
       gtao.blendIntensity = 0.85;
       composer.addPass(gtao);
     }
-    // hover outline: a crisp turquoise edge around whatever you're about to use
-    const outline = new OutlinePass(new THREE.Vector2(512, 512), scene, camera);
+    // hover outline: a crisp turquoise edge around whatever you're about to use.
+    // It re-draws the scene twice while something is hovered, so the lighter levels skip it
+    // (Interactable then uses a brighter emissive tint instead).
+    const outline = outlines ? new OutlinePass(new THREE.Vector2(512, 512), scene, camera) : null;
+    if (outline) {
     outline.visibleEdgeColor.set('#5fe6f2');
     outline.hiddenEdgeColor.set('#0d3a40');
     outline.edgeStrength = 3.2;
@@ -87,6 +87,7 @@ function PostFXPipeline({ strength = 0.45, radius = 0.25, threshold = 1.0, vigne
     outline.edgeThickness = 1.4;
     outline.pulsePeriod = 2.6;
     composer.addPass(outline);
+    }
     const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), strength, radius, threshold);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
@@ -94,7 +95,7 @@ function PostFXPipeline({ strength = 0.45, radius = 0.25, threshold = 1.0, vigne
     composer.addPass(grade);
     return { composer, bloom, grade, outline };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gl, scene, camera, ao, msaa]);
+  }, [gl, scene, camera, ao, msaa, outlines]);
 
   useEffect(() => {
     bloom.strength = strength;
@@ -112,8 +113,10 @@ function PostFXPipeline({ strength = 0.45, radius = 0.25, threshold = 1.0, vigne
 
   // grain stays static (no crawling noise); the composer simply takes over rendering
   useFrame((_, dt) => {
-    outline.selectedObjects = hoverOutline.objects;
-    outline.enabled = hoverOutline.objects.length > 0;
+    if (outline) {
+      outline.selectedObjects = hoverOutline.objects;
+      outline.enabled = hoverOutline.objects.length > 0;
+    }
     composer.render(dt);
   }, 1);
 
@@ -123,5 +126,5 @@ function PostFXPipeline({ strength = 0.45, radius = 0.25, threshold = 1.0, vigne
 /** Drop inside any <Canvas>. Off on the "low" graphics setting (the plain renderer takes over). */
 export function PostFX(props) {
   const q = useQuality();
-  return q.bloom ? <PostFXPipeline {...props} ao={q.ao && props.ao !== false} msaa={q.msaa ?? 4} /> : null;
+  return q.bloom ? <PostFXPipeline {...props} ao={q.ao && props.ao !== false} msaa={q.msaa ?? 2} outlines={Boolean(q.outline)} /> : null;
 }

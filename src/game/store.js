@@ -53,7 +53,7 @@ export const useGame = create(
         set({ currentRoom: n, screen: 'room' });
       },
       backToHub() {
-        set({ screen: 'hub', hubEvent: null });
+        set({ screen: 'hub', currentRoom: null, hubEvent: null });
       },
       solveRoom(n) {
         const s = get();
@@ -63,8 +63,8 @@ export const useGame = create(
       completeRoom(n) {
         const s = get();
         if (n === TWIST_ROOM) return set({ screen: 'victory' });
-        if (s.celebrated.includes(n)) return set({ screen: 'hub', hubEvent: null });
-        set({ screen: 'hub', hubEvent: { type: 'solved', n }, celebrated: [...s.celebrated, n] });
+        if (s.celebrated.includes(n)) return set({ screen: 'hub', currentRoom: null, hubEvent: null });
+        set({ screen: 'hub', currentRoom: null, hubEvent: { type: 'solved', n }, celebrated: [...s.celebrated, n] });
       },
       consumeHubEvent() {
         set({ hubEvent: null });

@@ -34,8 +34,8 @@ const JOURNEY = [
 function Journey() {
   return (
     <section className="v-journey">
-      <h2>המסע של הקובץ</h2>
-      <p className="muted small">ככה הקובץ של נועה נעטף בדרך למטה. כל שכבה מוסיפה ״מעטפה״ משלה, ואצל המרצה כל שכבה פותחת את המעטפה שלה בדרך למעלה.</p>
+      <h3>המסע של הקובץ</h3>
+      <p className="muted small">בדרך למטה כל שכבה עוטפת את הקובץ ב״מעטפה״ משלה. אצל המרצה כל שכבה פותחת את המעטפה שלה בדרך למעלה.</p>
       <ol>
         {JOURNEY.map((row, i) => (
           <li key={row.en} style={{ animationDelay: `${0.25 + i * 0.35}s` }}>
@@ -104,42 +104,29 @@ export function Victory() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 
+  const rank = board.findIndex((e) => e.at === entry.at) + 1;
+
   return (
     <div className="victory">
       <div className="v-card">
-        <div className="v-top">
+        <header className="v-top">
           <span className="sent-stamp">נשלח · 23:59:58</span>
           <h1>הקובץ הגיע.</h1>
           <p className="lead">שתי שניות לפני חצות. נועה הגישה, והמרצה כבר קיבל.</p>
-        </div>
-        <div className="v-stats">
-          <div><span>קבוצה</span><b>{game.team}</b></div>
-          <div><span>זמן</span><b className="amber">{time}</b></div>
-          <div><span>רמזים</span><b>{game.hintsUsed}</b></div>
-          {game.practice && <div><span>מצב</span><b>תרגול</b></div>}
-        </div>
-        <Journey />
-        <div className="v-body">
-          <section className="v-layers">
-            <h2>שבע השכבות, במשפט</h2>
-            <ol>
-              {[...LAYERS7].reverse().map((r) => (
-                <li key={r.n}>
-                  <span className="v-num">{r.code}</span>
-                  <div>
-                    <b>{r.he} <small dir="ltr">{r.en}</small></b>
-                    <p>{r.learn}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className="v-dir">אצל השולח המידע יורד מ-7 עד 1; אצל המקבל הוא עולה מ-1 עד 7. ו״שכבה 8״? אין כזאת: רק בדיחה על טעויות של משתמשים.</p>
-          </section>
+        </header>
+
+        <section className="v-result" aria-label="התוצאה של הקבוצה">
+          <div className="v-stats">
+            <div className="v-time"><span>זמן</span><b>{time}</b></div>
+            <div><span>קבוצה</span><b>{game.team}</b></div>
+            <div><span>רמזים</span><b>{game.hintsUsed}</b></div>
+            {rank > 0 && <div><span>מקום</span><b>{rank}</b></div>}
+            {game.practice && <div><span>מצב</span><b>תרגול</b></div>}
+          </div>
           <section className="v-board">
-            <h2>טבלת שיאים</h2>
-            <p className="muted small">דירוג מקומי, רק המשחקים שנשמרו בדפדפן הזה.</p>
+            <h2>טבלת שיאים <small>בדפדפן הזה</small></h2>
             <ol>
-              {board.slice(0, 8).map((e, i) => (
+              {board.slice(0, 5).map((e, i) => (
                 <li key={e.at || i} className={e.at === entry.at ? 'me' : ''}>
                   <span>{i + 1}</span>
                   <b>{e.team}</b>
@@ -149,12 +136,33 @@ export function Victory() {
               ))}
             </ol>
           </section>
-        </div>
+        </section>
+
         <div className="row v-actions">
           <button type="button" className="btn" onClick={download}>הורדת דף סיכום</button>
           <button type="button" className="btn ghost" onClick={() => resetGame()}>משחק חוזר</button>
+          <p className="fine">דף הסיכום נפתח בדפדפן, ומשם אפשר להדפיס או לשמור כ-PDF.</p>
         </div>
-        <p className="fine">דף הסיכום נפתח בדפדפן, ומשם אפשר להדפיס או לשמור כ-PDF.</p>
+
+        <div className="v-learn">
+          <h2 className="v-learn-title">מה למדנו בדרך</h2>
+          <section className="v-layers">
+            <h3>שבע השכבות, במשפט</h3>
+            <ol>
+              {[...LAYERS7].reverse().map((r) => (
+                <li key={r.n}>
+                  <span className="v-num">{r.code}</span>
+                  <div>
+                    <b>{r.he} <small dir="ltr">{r.en}</small></b>
+                    <p>{r.learn.replace(/Wi-Fi/g, 'Wi\u2011Fi')}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="v-dir">אצל השולח המידע יורד מ-7 עד 1. אצל המקבל הוא עולה מ-1 עד 7. ו״שכבה 8״? אין כזאת, זו בדיחה על טעויות של משתמשים.</p>
+          </section>
+          <Journey />
+        </div>
       </div>
     </div>
   );

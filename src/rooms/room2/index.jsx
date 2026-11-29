@@ -231,7 +231,7 @@ function SortOverlay() {
   const close = useUI((s) => s.closeOverlay);
   const missing = TARGETS.filter((t) => !journal.includes(t.id)).length;
   return (
-    <Device title="מסוף המיון" subtitle="גררו כל חבילה אל המכשיר שלה" wide>
+    <Device title="מסוף המיון" subtitle="גררו כל חבילה אל המכשיר שהכתובת שלה מתאימה לו" wide clues={['r2-rule']}>
       {missing > 0 && <Feedback kind="info">{R.lines.missing} ({missing} מכשירים לא נבדקו)</Feedback>}
       <MatchBoard
         items={PARCELS}
@@ -241,14 +241,13 @@ function SortOverlay() {
           <span className="parcel">
             <b>{p.name}</b>
             <small>{p.content}</small>
-            <small>כתובת היעד:</small>
-            <code dir="ltr">{p.mac}</code>
+            <code dir="ltr" title="כתובת היעד">{p.mac}</code>
           </span>
         )}
         renderTarget={(t) => (
           <span className="device-target">
             <b>{t.name}</b>
-            <code dir="ltr">{journal.includes(t.id) ? JOURNAL[t.id].lines[0] : 'MAC: ? (בדקו את המכשיר)'}</code>
+            <code dir="ltr">{journal.includes(t.id) ? JOURNAL[t.id].lines[0].replace('MAC: ', '') : 'עוד לא נבדק'}</code>
           </span>
         )}
         onWrong={() => useUI.getState().say('companion', R.lines.wrong)}

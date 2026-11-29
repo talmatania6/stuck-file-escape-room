@@ -66,9 +66,9 @@ function KeypadOverlay() {
   };
 
   return (
-    <Device title="לוח הקוד שליד הדלת" subtitle="קוד הפעלה · 8 ספרות" tone="amber">
+    <Device title="לוח הקוד" subtitle="8 ספרות · רק 0 ו-1" tone="amber" clues={['r1-briefing']}>
       <form className={`code-form ${shake ? 'shake' : ''}`} onSubmit={submit}>
-        <label htmlFor="code-input">הקוד (רק 0 ו-1)</label>
+        <label htmlFor="code-input" className="sr-only">הקוד: 8 ספרות של 0 ו-1</label>
         <input
           id="code-input"
           ref={input}

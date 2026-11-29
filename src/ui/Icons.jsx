@@ -19,3 +19,5 @@ export const IconClock = () => (<svg {...base}><circle cx="12" cy="12" r="9" /><
 export const IconFile = () => (<svg {...base}><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>);
 export const IconRestart = () => (<svg {...base}><path d="M4 4v5h5" /><path d="M5.2 15a7.5 7.5 0 1 0 1.3-8.3L4 9" /></svg>);
 export const IconPlay = () => (<svg {...base}><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg>);
+export const IconMore = () => (<svg {...base}><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></svg>);
+export const IconBack = () => (<svg {...base}><path d="M9 6l6 6-6 6" /></svg>);

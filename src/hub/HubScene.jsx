@@ -37,84 +37,6 @@ function doorState(n, solved) {
   return n === next ? 'active' : 'locked';
 }
 
-/** Small physical hint next to each door, so no two portals look alike. */
-function DoorProp({ n, accent }) {
-  const wheel = useRef();
-  useFrame((_, dt) => {
-    if (wheel.current) wheel.current.rotation.z += dt * 0.15;
-  });
-  const side = 1.55;
-  switch (n) {
-    case 1:
-      return (
-        <group position={[side, 0, 0.1]}>
-          <Box p={[0, 1.3, 0]} s={[0.36, 0.5, 0.18]} c="#5a4636" m={0.6} r={0.4} />
-          {[-0.1, 0, 0.1].map((x, i) => (
-            <Cyl key={i} p={[x, 0.53, 0.02]} a={[0.025, 0.025, 1.06, 10]} c={['#a8673a', '#2b2b2b', '#7a2b2b'][i]} m={0.6} r={0.4} />
-          ))}
-          <Box p={[0, 1.38, 0.1]} s={[0.12, 0.12, 0.02]} c="#111" e={accent} ei={0.8} noHighlight />
-        </group>
-      );
-    case 2:
-      return (
-        <group position={[side, 1.1, 0.06]}>
-          {Array.from({ length: 12 }, (_, i) => (
-            <Box key={i} p={[((i % 3) - 1) * 0.17, Math.floor(i / 3) * 0.16, 0]} s={[0.15, 0.13, 0.14]} c="#4f5f70" m={0.6} r={0.45} />
-          ))}
-        </group>
-      );
-    case 3:
-      return (
-        <group position={[side, 1.5, 0.05]}>
-          <Box s={[0.5, 0.36, 0.06]} c="#1b2420" m={0.5} r={0.4} />
-          {[[-0.15, 0.08], [0.05, 0.1], [0.16, -0.06], [-0.05, -0.08]].map(([x, y], i) => (
-            <Box key={i} p={[x, y, 0.035]} s={[0.035, 0.035, 0.01]} c="#000" e={accent} ei={1.6} noHighlight />
-          ))}
-        </group>
-      );
-    case 4:
-      return (
-        <group position={[0, 0.08, 0.55]}>
-          <Box s={[1.9, 0.06, 0.5]} c="#2e3338" m={0.6} r={0.4} />
-          {Array.from({ length: 8 }, (_, i) => (
-            <Cyl key={i} p={[-0.84 + i * 0.24, 0.05, 0]} a={[0.04, 0.04, 0.46, 12]} rot={[Math.PI / 2, 0, 0]} c="#9aa3ab" m={0.8} r={0.3} />
-          ))}
-        </group>
-      );
-    case 5:
-      return (
-        <group position={[side, 1.3, 0.06]}>
-          <Box s={[0.42, 0.62, 0.06]} c="#3b2c24" m={0.4} r={0.6} />
-          {Array.from({ length: 12 }, (_, i) => (
-            <Cyl key={i} p={[((i % 3) - 1) * 0.12, Math.floor(i / 3) * 0.13 - 0.2, 0.035]} a={[0.02, 0.02, 0.02, 10]} rot={[Math.PI / 2, 0, 0]} c="#c08a62" m={0.8} r={0.3} />
-          ))}
-        </group>
-      );
-    case 6:
-      return (
-        <group position={[side, 1.55, 0.08]}>
-          <group ref={wheel}>
-            <Cyl a={[0.26, 0.26, 0.04, 40]} rot={[Math.PI / 2, 0, 0]} c="#3a2f44" m={0.7} r={0.35} />
-            <Cyl p={[0, 0, 0.025]} a={[0.17, 0.17, 0.02, 40]} rot={[Math.PI / 2, 0, 0]} c="#6d5a80" m={0.7} r={0.35} />
-            {Array.from({ length: 8 }, (_, i) => (
-              <Box key={i} p={[Math.cos((i / 8) * Math.PI * 2) * 0.21, Math.sin((i / 8) * Math.PI * 2) * 0.21, 0.03]} s={[0.03, 0.03, 0.01]} c="#000" e={accent} ei={1} noHighlight />
-            ))}
-          </group>
-        </group>
-      );
-    case 7:
-      return (
-        <group position={[side + 0.1, 0, 0.35]}>
-          <Box p={[0, 0.5, 0]} s={[0.3, 1.0, 0.3]} c="#3a3f45" m={0.6} r={0.4} />
-          <Box p={[0, 1.1, 0.04]} s={[0.4, 0.3, 0.05]} rot={[-0.35, 0, 0]} c="#1a1e22" m={0.5} r={0.4} />
-          <Box p={[0, 1.1, 0.07]} s={[0.34, 0.24, 0.01]} rot={[-0.35, 0, 0]} c="#000" e={accent} ei={0.5} noHighlight />
-        </group>
-      );
-    default:
-      return null;
-  }
-}
-
 /** Soft radial gradient used for fake light pools on the floor. */
 let poolTex = null;
 function lightPoolTexture() {
@@ -232,7 +154,6 @@ function Door({ layer, state, opening, unlocking, onClick }) {
         <Box p={[0, 3.95, 0.35]} s={[0.6, 0.06, 0.12]} c="#1a1d20" m={0.7} r={0.3} />
         <Box p={[0, 3.915, 0.35]} s={[0.56, 0.01, 0.1]} c="#000" e={state === 'locked' ? '#6b5a3e' : '#fff0d8'} ei={state === 'locked' ? 0.4 : 1.6} noHighlight />
       </Interactable>
-      <DoorProp n={layer.n} accent={layer.accent} />
       <pointLight position={[0, 3.4, 1.3]} intensity={state === 'locked' ? 2.0 : state === 'active' ? 6.5 : 4.5} distance={4.5} decay={1.6} color={state === 'locked' ? '#d6c7ad' : '#fff1de'} />
       {state === 'active' && !opening && <ActiveDoorFX />}
     </group>
@@ -356,9 +277,6 @@ function Hall({ solvedCount, solved }) {
           <group key={i} position={[Math.sin(a) * (HALL_R - 0.25), 0, -Math.cos(a) * (HALL_R - 0.25)]} rotation={[0, -a, 0]}>
             <Box p={[0, H / 2, 0]} s={[0.5, H, 0.4]} map={t.column} c="#b9c1c8" m={0.9} r={0.28} nmap={t.columnN} ns={0.7} />
             <Box p={[0, H / 2, 0.205]} s={[0.07, H - 1.2, 0.01]} c="#000" e="#ffe3bd" ei={0.35 + (lit ? 1.1 : 0)} noHighlight />
-            <Box p={[0, 2.4, 0.33]} s={[0.9, 0.55, 0.06]} c="#1a1e22" m={0.5} r={0.4} />
-            <Box p={[0, 2.4, 0.365]} s={[0.82, 0.47, 0.01]} c="#000" e={lit ? '#65CDAA' : '#3a4048'} ei={lit ? 0.35 : 0.15} noHighlight />
-            <Cyl p={[-0.4, 4.6, 0.2]} a={[0.04, 0.04, 1.6, 10]} rot={[0, 0, Math.PI / 2]} c="#59626a" m={0.7} r={0.4} />
           </group>
         );
       })}

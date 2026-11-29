@@ -206,11 +206,19 @@ function ShipOverlay() {
     <Device title="מסוף המשלוחים" subtitle={round.startsWith('udp') ? 'סיבוב 1 · UDP' : round === 'intro' ? 'שני סיבובים' : 'סיבוב 2 · TCP'} wide tone="rust">
       {round === 'intro' && (
         <div className="ship-intro">
-          <p>הקובץ מתחלק לחלקים ממוספרים. נשלח אותם פעמיים, כל פעם בשיטה אחרת, ונראה מה קורה בדרך.</p>
-          <ul>
-            <li><b>סיבוב 1 (UDP):</b> {UDP_Q.length} שאלות מהירות, {UDP_SECONDS} שניות לכל אחת. עונים פעם אחת, ואין חזרה.</li>
-            <li><b>סיבוב 2 (TCP):</b> {TCP_Q.length} שאלות. טעות? החלק נשלח שוב עד שהוא מגיע נכון.</li>
-          </ul>
+          <p>שולחים את חלקי הקובץ פעמיים, כל פעם בשיטה אחרת. כל שאלה היא חבילה.</p>
+          <div className="ship-compare">
+            <div className="sc udp">
+              <span className="sc-tag" dir="ltr">UDP</span>
+              <b>מהר, בלי לבדוק</b>
+              <span>{UDP_Q.length} שאלות · {UDP_SECONDS} שניות לכל אחת. טעות = חבילה שאבדה.</span>
+            </div>
+            <div className="sc tcp">
+              <span className="sc-tag" dir="ltr">TCP</span>
+              <b>לאט, אבל הכול מגיע</b>
+              <span>{TCP_Q.length} שאלות. טעות = החבילה נשלחת שוב.</span>
+            </div>
+          </div>
           <button type="button" className="btn" onClick={() => { setRound('udp'); setI(0); say('companion', R.lines.udpIntro); }}>מתחילים: UDP</button>
         </div>
       )}

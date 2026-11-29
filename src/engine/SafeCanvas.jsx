@@ -10,7 +10,7 @@
 // quality down after a context loss, and – if the scene keeps failing – shows a
 // clear message with a way out instead of a silent black screen.
 import { Component, useEffect, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { logError, logInfo, logWarn } from '../game/log';
 import { useSettings, stepDownQuality } from '../game/settings';
 import { useGame, useUI } from '../game/store';
@@ -67,6 +67,30 @@ function AutoQuality() {
   return null;
 }
 
+/**
+ * While a puzzle window or a layer video covers the screen, the 3D view behind it is only
+ * redrawn on demand instead of 60 times a second. Puzzles are where teams spend most of
+ * their time, so this frees the GPU (and the fan) exactly when the interface needs it.
+ */
+function RenderGate() {
+  const setFrameloop = useThree((s) => s.setFrameloop);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    let last = null;
+    const apply = (u) => {
+      const covered = Boolean(u.overlay) || Boolean(u.videoOpen);
+      if (covered === last) return;
+      last = covered;
+      setFrameloop(covered ? 'demand' : 'always');
+      if (covered) setTimeout(() => invalidate(), 60); // one more frame, so the view behind is current
+    };
+    apply(useUI.getState());
+    const unsub = useUI.subscribe(apply);
+    return () => { unsub(); setFrameloop('always'); };
+  }, [setFrameloop, invalidate]);
+  return null;
+}
+
 export function SafeCanvas({ label = 'scene', children, onCreated, ...props }) {
   const [gen, setGen] = useState(0);
   const [status, setStatus] = useState('ok'); // ok | recovering | failed
@@ -103,6 +127,7 @@ export function SafeCanvas({ label = 'scene', children, onCreated, ...props }) {
     el.addEventListener('webglcontextlost', onLost);
     cleanup.current = () => el.removeEventListener('webglcontextlost', onLost);
     logInfo(`scene "${label}"`, `ready (WebGL ${state.gl.capabilities.isWebGL2 ? 2 : 1})`);
+    if (import.meta.env.DEV) window.__r3f = state; // dev-only handle for performance checks
     onCreated?.(state);
   };
 
@@ -114,6 +139,7 @@ export function SafeCanvas({ label = 'scene', children, onCreated, ...props }) {
             <Canvas key={gen} {...props} onCreated={handleCreated}>
               {children}
               <AutoQuality />
+              <RenderGate />
             </Canvas>
           )}
         </SceneBoundary>

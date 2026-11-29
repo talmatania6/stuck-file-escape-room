@@ -176,7 +176,7 @@ function OrderOverlay() {
     }
   };
   return (
-    <Device title="לוח החיבורים" subtitle="גררו את המשפטים לסדר הנכון (או השתמשו בחיצים)" wide tone="copper">
+    <Device title="לוח החיבורים" subtitle="גררו את המשפטים לסדר שבו הם קרו (או השתמשו בחיצים)" wide tone="copper" clues={['r5-log']}>
       <ol className="order-list">
         {order.map((id, i) => {
           const line = LINES.find((l) => l.id === id);

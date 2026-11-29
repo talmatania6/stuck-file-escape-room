@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HintButton } from './Hint';
 import { useGame, useUI, remainingMs, formatTime, leaveRoom } from '../game/store';
 import { layerLabel } from '../game/rooms';
 import { setMuted, setTension } from '../audio/audio';
 import { doorPos } from '../hub/HubScene';
-import { IconBook, IconCompass, IconDoor, IconHelp, IconMute, IconRestart, IconSound } from './Icons';
+import { IconBack, IconBook, IconCompass, IconMore, IconMute, IconRestart, IconSound } from './Icons';
 import { LayerVideoButton } from './LayerVideo';
-import { SettingsButton } from './Settings';
+import { IconGear } from './Settings';
+import { usePointer } from '../game/settings';
 
 export function useNow(ms = 250) {
   const [now, setNow] = useState(Date.now());
@@ -32,38 +33,52 @@ export function Timer() {
   );
 }
 
+/** Sound, restart and settings: used rarely, so they live in one small menu. */
 export function SettingsButtons() {
   const muted = useGame((s) => s.muted);
+  const [open, setOpen] = useState(false);
+  const wrap = useRef();
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (!wrap.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('pointerdown', away);
+    window.addEventListener('keydown', esc);
+    return () => { window.removeEventListener('pointerdown', away); window.removeEventListener('keydown', esc); };
+  }, [open]);
   const g = useGame.getState;
   return (
-    <>
-      <button type="button" className="icon-btn" aria-pressed={muted} aria-label={muted ? 'הפעלת סאונד' : 'השתקת סאונד'} title={muted ? 'הפעלת סאונד' : 'השתקה'}
-        onClick={() => { g().setMuted(!muted); setMuted(!muted); }}>
-        {muted ? <IconMute /> : <IconSound />}
+    <div className="more" ref={wrap}>
+      <button type="button" className="icon-btn more-btn" aria-expanded={open} aria-label="עוד: סאונד, הגדרות, איפוס" title="סאונד, הגדרות, איפוס" onClick={() => setOpen(!open)}>
+        <IconMore />
       </button>
-      <button type="button" className="icon-btn" aria-label="איפוס משחק" title="איפוס משחק (להתחיל מההתחלה)"
-        onClick={() => useUI.getState().setResetOpen(true)}>
-        <IconRestart />
-      </button>
-      <SettingsButton />
-    </>
+      {open && (
+        <div className="more-menu" role="menu">
+          <button type="button" role="menuitem" onClick={() => { g().setMuted(!muted); setMuted(!muted); }}>
+            {muted ? <IconMute /> : <IconSound />}<span>{muted ? 'הפעלת סאונד' : 'השתקה'}</span>
+          </button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); usePointer.getState().setSettingsOpen(true); }}>
+            <IconGear /><span>הגדרות</span>
+          </button>
+          <button type="button" role="menuitem" className="danger" onClick={() => { setOpen(false); useUI.getState().setResetOpen(true); }}>
+            <IconRestart /><span>להתחיל מחדש</span>
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
-/** The stuck file, in seven pieces: one lights up per layer fixed. */
+/** The stuck file, in seven pieces: one dot lights up per layer fixed. */
 export function FileProgress() {
   const solved = useGame((s) => s.solved);
   const k = solved.filter((n) => n <= 7).length;
+  const next = [1, 2, 3, 4, 5, 6, 7].find((n) => !solved.includes(n));
   return (
-    <div className="file-progress" aria-label={`${k} מתוך 7 שכבות תוקנו`}>
-      <span className="fp-label">הקובץ של נועה</span>
-      <div className="fp-bar">
-        {[1, 2, 3, 4, 5, 6, 7].map((n) => {
-          const next = !solved.includes(n) && [1, 2, 3, 4, 5, 6, 7].find((k) => !solved.includes(k)) === n;
-          return <span key={n} className={`fp-seg ${solved.includes(n) ? 'on' : ''} ${next ? 'next' : ''}`} title={layerLabel(n)}>{n}</span>;
-        })}
-      </div>
-      <span className="fp-count">{k}/7</span>
+    <div className="file-progress" role="img" aria-label={`הקובץ של נועה: ${k} מתוך 7 שכבות תוקנו`} title={`הקובץ של נועה · ${k}/7 שכבות`}>
+      {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+        <span key={n} className={`fp-dot ${solved.includes(n) ? 'on' : ''} ${n === next ? 'next' : ''}`} />
+      ))}
     </div>
   );
 }
@@ -90,11 +105,10 @@ function JournalButton() {
 }
 
 /**
- * Top bar. Right: where you are and what to do. Centre: the file's progress.
- * Left: time, help, journal, settings. Kept thin so the room stays the star.
+ * Top of the screen, no bar: where you are (and the file's progress) on one side,
+ * the clock and the few actions on the other. The room stays the star.
  */
 export function HUD({ room }) {
-  const setHelp = useUI((s) => s.setHelpOpen);
   const lookAt = useUI((s) => s.lookAt);
   const solved = useGame((s) => s.solved);
   const next = [1, 2, 3, 4, 5, 6, 7].find((k) => !solved.includes(k));
@@ -102,31 +116,28 @@ export function HUD({ room }) {
   return (
     <header className="hud">
       <div className="hud-where">
-        <span className="hud-kicker">{inRoom ? (room.n === 8 ? 'חדר הבקרה' : `${layerLabel(room.n)} · ${room.en}`) : 'אולם הליבה'}</span>
-        <strong>{inRoom ? (room.n === 8 ? 'הצעד האחרון' : room.he) : next ? `הדלת הבאה: ${layerLabel(next)}` : 'כל השכבות תקינות'}</strong>
+        {inRoom && (
+          <button type="button" className="hud-back" onClick={() => leaveRoom(room.n)} title="חזרה לאולם הליבה (ההתקדמות נשמרת)" aria-label="חזרה לאולם הליבה">
+            <IconBack />
+          </button>
+        )}
+        <div className="hud-title">
+          <span className="hud-kicker">{inRoom ? (room.n === 8 ? 'LAYER 08 · CONTROL' : `${layerLabel(room.n)} · ${room.en}`) : 'אולם הליבה'}</span>
+          <strong>{inRoom ? (room.n === 8 ? 'הצעד האחרון' : room.he) : next ? `הדלת הבאה: ${layerLabel(next)}` : 'כל השכבות תקינות'}</strong>
+          <FileProgress />
+        </div>
       </div>
-      <FileProgress />
       <div className="hud-actions">
-        <Timer />
         {!inRoom && next && (
           <button type="button" className="hud-btn" onClick={() => lookAt(doorPos(next))}>
             <IconCompass />
             <span>לדלת הפעילה</span>
           </button>
         )}
-        {inRoom && (
-          <button type="button" className="hud-btn quiet" onClick={() => leaveRoom(room.n)} title="חזרה לאולם הליבה (ההתקדמות נשמרת)">
-            <IconDoor />
-            <span>לאולם</span>
-          </button>
-        )}
         {inRoom && room.n <= 7 && <LayerVideoButton n={room.n} />}
         <HintButton />
-        <button type="button" className="hud-btn help" onClick={() => setHelp(true)}>
-          <IconHelp />
-          <span>נתקענו?</span>
-        </button>
         <JournalButton />
+        <Timer />
         <SettingsButtons />
       </div>
     </header>

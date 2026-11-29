@@ -203,9 +203,7 @@ function RouteOverlay() {
   const shown = hover || pick;
   return (
     <Device title="עמדת הניתוב" subtitle="יעד: שרת המכללה · 82.80.14.7" wide tone="green">
-      <p className="criterion">
-        <b>הכלל:</b> בוחרים את המסלול הקצר ביותר (הכי מעט נתבים) שעובר <b>רק</b> דרך נתבים תקינים.
-      </p>
+      <p className="criterion">בוחרים את המסלול <b>הקצר ביותר</b> (הכי מעט נתבים) שעובר <b>רק</b> דרך נתבים תקינים.</p>
       <svg className="netmap" viewBox="0 0 760 480" role="img" aria-label="מפת הרשת: מהבית דרך נתבים אל שרת המכללה">
         {LINKS.map(([a, b]) => (
           <line key={a + b} x1={NODES[a].x} y1={NODES[a].y} x2={NODES[b].x} y2={NODES[b].y} className="link" />
@@ -231,7 +229,7 @@ function RouteOverlay() {
           );
         })}
       </svg>
-      {!known && <Feedback kind="info">מצב הנתבים לא מוצג כאן. הוא מופיע על לוח הסטטוס בחדר.</Feedback>}
+      {!known && <Feedback kind="info">איזה נתב תקין? זה כתוב על לוח הסטטוס בחדר.</Feedback>}
       <div className="route-list" role="radiogroup" aria-label="מסלולים">
         {ROUTES.map((r) => (
           <button key={r.id} type="button" role="radio" aria-checked={pick === r.id} className={`route-btn ${pick === r.id ? 'on' : ''}`}

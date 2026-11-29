@@ -1,14 +1,39 @@
 import { useEffect, useState } from 'react';
-import { useUI } from '../game/store';
+import { useGame, useUI } from '../game/store';
+import { JOURNAL } from '../game/rooms';
 import { sfx } from '../audio/audio';
 import { IconClose } from './Icons';
 import { HintButton } from './Hint';
 
 /**
+ * Clues the team already found that this puzzle needs, kept beside it (collapsed to a line
+ * each, opened on demand) – so nobody has to close the puzzle to look something up.
+ */
+function ClueRail({ ids }) {
+  const journal = useGame((s) => s.journal);
+  const found = (ids || []).filter((id) => journal.includes(id) && JOURNAL[id]);
+  if (!found.length) return null;
+  return (
+    <aside className="clue-rail" aria-label="מהיומן">
+      <span className="clue-rail-title">מהיומן</span>
+      {found.map((id, i) => (
+        <details key={id} open={i === 0}>
+          <summary>{JOURNAL[id].title}</summary>
+          <ul dir={JOURNAL[id].ltr ? 'ltr' : undefined}>
+            {JOURNAL[id].lines.map((l) => <li key={l}>{l}</li>)}
+          </ul>
+        </details>
+      ))}
+    </aside>
+  );
+}
+
+/**
  * Close-up frame for a puzzle device. It slides in over the room (the room stays
  * visible around it), closes with Esc or ✕, and never hides the answer field.
+ * `clues`: journal entries to keep at hand beside the puzzle once they're found.
  */
-export function Device({ title, subtitle, tone = 'steel', wide, children, onClose }) {
+export function Device({ title, subtitle, tone = 'steel', wide, clues, children, onClose }) {
   const close = useUI((s) => s.closeOverlay);
   const done = onClose || close;
   useEffect(() => {
@@ -20,16 +45,19 @@ export function Device({ title, subtitle, tone = 'steel', wide, children, onClos
     <div className="overlay device-overlay" role="dialog" aria-modal="true" aria-label={title}>
       <div className={`device tone-${tone} ${wide ? 'wide' : ''}`}>
         <div className="device-head">
-          <div>
+          <div className="device-titles">
             <strong>{title}</strong>
             {subtitle && <small>{subtitle}</small>}
           </div>
           <HintButton compact />
-          <button type="button" className="icon-btn" onClick={done} aria-label="סגירה: חזרה לחדר">
+          <button type="button" className="icon-btn device-close" onClick={done} aria-label="סגירה: חזרה לחדר" title="חזרה לחדר (Esc)">
             <IconClose />
           </button>
         </div>
-        {children}
+        <div className="device-body">
+          <div className="device-main">{children}</div>
+          <ClueRail ids={clues} />
+        </div>
       </div>
     </div>
   );

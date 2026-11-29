@@ -12,10 +12,13 @@ import { useSettings, QUALITY, effectiveQuality } from '../game/settings';
 
 const box = new THREE.Box3();
 
+/** Tags new meshes as shadow casters/receivers. Returns how many new meshes it saw. */
 function tagCasters(scene, ceilingY) {
+  let fresh = 0;
   scene.traverse((o) => {
     if (!o.isMesh || o.userData._shadowTagged) return;
     o.userData._shadowTagged = true;
+    fresh += 1;
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (!m || o.userData.noShadow || o.isSkinnedMesh) return;
     const glow = m.transparent || m.blending === THREE.AdditiveBlending || m.type === 'MeshBasicMaterial' || m.type === 'ShaderMaterial' || m.type === 'PointsMaterial' || m.colorWrite === false;
@@ -25,6 +28,7 @@ function tagCasters(scene, ceilingY) {
     const big = box.max.x - box.min.x > 5 || box.max.z - box.min.z > 5; // walls / floor / ceiling
     if (!big && box.min.y < ceilingY - 0.5) o.castShadow = true;
   });
+  return fresh;
 }
 
 function shaftMaterial(color) {
@@ -90,6 +94,7 @@ export function KeyLight({
   const tgt = useMemo(() => new THREE.Object3D(), []);
   const shaftMat = useMemo(() => shaftMaterial(shaftColor || color), [shaftColor, color]);
   const since = useRef(0);
+  const settle = useRef(0);
 
   // geometry of the shaft: a cone from the fixture to the floor along the light direction
   const shaftGeo = useMemo(() => {
@@ -136,20 +141,20 @@ export function KeyLight({
       l.shadow.camera.near = 0.3;
       l.shadow.camera.far = 14;
     }
+    settle.current = 0; // redraw the shadow map for the new size
   }, [mapSize]);
 
-  const shadowTick = useRef(0);
+  // The rooms are static, so the shadow map is drawn while the room settles (first few
+  // seconds) and then only when new meshes appear – not on a timer. A periodic shadow pass
+  // re-draws every caster and showed up as a small stutter several times a second.
   useFrame(({ clock, gl: r }, dt) => {
     shaftMat.uniforms.uTime.value = clock.elapsedTime;
-    shadowTick.current -= dt;
-    if (shadowTick.current <= 0) {
-      r.shadowMap.needsUpdate = true;
-      shadowTick.current = clock.elapsedTime < 4 ? 0 : 0.2;
-    }
+    settle.current += dt;
+    if (settle.current < 3) r.shadowMap.needsUpdate = true;
     // rooms build their props over the first seconds (and swap some later), so re-tag now and then
     since.current -= dt;
     if (since.current <= 0) {
-      tagCasters(scene, ceiling);
+      if (tagCasters(scene, ceiling) > 0 && settle.current >= 3) r.shadowMap.needsUpdate = true;
       since.current = clock.elapsedTime < 6 ? 0.5 : 3;
     }
   });
