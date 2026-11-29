@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useGame } from './game/store';
 import { HubScreen, RoomScreen, StartScreen, VictoryScreen } from './screens/Screens';
 import { IntroVideo } from './ui/IntroVideo';
+import { LayerVideo } from './ui/LayerVideo';
 import { Bubble } from './ui/Bubble';
 import { Fade, HoverLabel, TimeUp } from './ui/Panels';
 import { Admin } from './ui/Admin';
@@ -20,6 +21,7 @@ export default function App() {
 
   // A reload resumes from the start screen ("להמשיך"): browsers need one click before sound.
   useEffect(() => {
+    useGame.getState().resumeClock(); // a reload while a layer video was open
     if (startedAt && screen !== 'start') setScreen('start');
     if (!startedAt && screen !== 'start' && screen !== 'onboarding') setScreen('start');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -47,6 +49,7 @@ export default function App() {
       <Admin />
       <HintPanel />
       <ResetConfirm />
+      <LayerVideo />
       <Toast />
     </AppBoundary>
   );

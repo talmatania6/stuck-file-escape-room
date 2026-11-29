@@ -5,6 +5,7 @@ import { layerLabel } from '../game/rooms';
 import { setMuted, setTension } from '../audio/audio';
 import { doorPos } from '../hub/HubScene';
 import { IconBook, IconCompass, IconDoor, IconHelp, IconMute, IconRestart, IconSound } from './Icons';
+import { LayerVideoButton } from './LayerVideo';
 import { SettingsButton } from './Settings';
 
 export function useNow(ms = 250) {
@@ -119,6 +120,7 @@ export function HUD({ room }) {
             <span>לאולם</span>
           </button>
         )}
+        {inRoom && room.n <= 7 && <LayerVideoButton n={room.n} />}
         <HintButton />
         <button type="button" className="hud-btn help" onClick={() => setHelp(true)}>
           <IconHelp />

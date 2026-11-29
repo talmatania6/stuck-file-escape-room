@@ -13,6 +13,8 @@ const fresh = {
   startedAt: null, // the clock starts only when the team presses "יוצאים לדרך"
   finishedAt: null,
   penaltyMs: 0,
+  pausedMs: 0, // time spent watching a layer video – the clock doesn't count it
+  pauseAt: null, // set while a layer video is open
   hintsUsed: 0,
   hintTier: {}, // room -> paid hints revealed
   currentRoom: null,
@@ -74,6 +76,14 @@ export const useGame = create(
       setRoomFlag(room, key, value = true) {
         set((s) => ({ roomState: { ...s.roomState, [room]: { ...(s.roomState[room] || {}), [key]: value } } }));
       },
+      /** Stop / restart the 30-minute clock (used while a layer video plays). */
+      pauseClock() {
+        if (!get().pauseAt) set({ pauseAt: Date.now() });
+      },
+      resumeClock() {
+        const s = get();
+        if (s.pauseAt) set({ pausedMs: s.pausedMs + Math.max(0, Date.now() - s.pauseAt), pauseAt: null });
+      },
       penalize(ms) {
         set((s) => ({ penaltyMs: s.practice ? s.penaltyMs : s.penaltyMs + ms }));
       },
@@ -121,7 +131,7 @@ export const useGame = create(
         set({ practice: off });
       },
       adminResetClock() {
-        set({ startedAt: Date.now(), penaltyMs: 0, practice: false, finishedAt: null });
+        set({ startedAt: Date.now(), penaltyMs: 0, pausedMs: 0, pauseAt: null, practice: false, finishedAt: null });
       },
       setMuted(muted) {
         set({ muted });
@@ -159,7 +169,7 @@ export function resetGame() {
   useUI.setState({
     hovered: null, standpoint: 'center', lookTarget: null, overlay: null, helpOpen: false, journalOpen: false,
     journalPing: 0, successOpen: false, fading: false, tutorialStep: 0, bubble: null, bubbleCollapsed: false,
-    lastLines: null, hintOpen: false, resetOpen: false, spotlight: false, roomHints: {}, hintNew: false,
+    lastLines: null, hintOpen: false, resetOpen: false, videoOpen: null, spotlight: false, roomHints: {}, hintNew: false,
   });
   useGame.getState().newGame();
 }
@@ -179,13 +189,13 @@ export function findClue(id, line) {
 /** Milliseconds left on the 20-minute clock. Never negative; frozen once the game is won. */
 export function remainingMs(s, now = Date.now()) {
   if (!s.startedAt) return GAME_MS;
-  const end = s.finishedAt || now;
-  return Math.max(0, GAME_MS - (end - s.startedAt) - s.penaltyMs);
+  const end = s.finishedAt || s.pauseAt || now;
+  return Math.max(0, GAME_MS - (end - s.startedAt) - s.penaltyMs + (s.pausedMs || 0));
 }
 
 export function elapsedMs(s, now = Date.now()) {
   if (!s.startedAt) return 0;
-  return (s.finishedAt || now) - s.startedAt + s.penaltyMs;
+  return (s.finishedAt || s.pauseAt || now) - s.startedAt + s.penaltyMs - (s.pausedMs || 0);
 }
 
 export function formatTime(ms) {
@@ -234,6 +244,10 @@ export const useUI = create((set, get) => ({
   toast: (text) => set({ toastMsg: { text, key: Date.now() } }),
   adminOpen: false,
   setAdminOpen: (adminOpen) => set({ adminOpen }),
+  /** The layer video being watched (room number), or null. */
+  videoOpen: null,
+  openVideo: (videoOpen) => set({ videoOpen }),
+  closeVideo: () => set({ videoOpen: null }),
 
   /* Speech bubbles: a short queue of lines, advanced by the player. */
   bubble: null, // { lines: [{ who, text }], i, key }

@@ -912,3 +912,17 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 .film-intro .iv-end { left: 8vw; right: 8vw; top: 0; bottom: 0; justify-content: center; }
 .iv-bigplay { position: absolute; z-index: 8; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(4, 5, 7, 0.6); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .iv-bigplay:hover { background: rgba(67, 217, 232, 0.35); }
+
+/* ---- layer videos (src/ui/LayerVideo.jsx) ---- */
+.lv-wrap { position: relative; display: inline-flex; }
+.lv-btn { border-color: rgba(63, 208, 224, 0.4); }
+.lv-nudge { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; width: max-content; max-width: 340px; padding: 10px 14px; border-radius: 12px; background: #0f1d24; z-index: 12; border: 1px solid rgba(63, 208, 224, 0.45); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4); font-size: 14px; line-height: 1.4; animation: hudIn 300ms ease-out both; pointer-events: none; }
+.lv-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(4, 10, 14, 0.82); backdrop-filter: blur(6px); }
+.lv-modal { width: min(1180px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.lv-head { display: flex; align-items: center; gap: 16px; }
+.lv-title { display: flex; flex-direction: column; line-height: 1.25; flex: 1; min-width: 0; }
+.lv-title strong { font-family: Rubik, sans-serif; font-size: 22px; }
+.lv-paused { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.lv-head .btn { display: inline-flex; align-items: center; gap: 6px; }
+.lv-video { width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 140px); border-radius: 16px; background: #000; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); }
+@media (max-width: 720px) { .lv-paused { display: none; } }

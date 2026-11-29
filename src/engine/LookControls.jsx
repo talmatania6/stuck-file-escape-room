@@ -175,7 +175,7 @@ export function LookControls({ standpoints, initial = 'center', bounds = { half:
     const typing = (e) => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target?.isContentEditable;
     const onKey = (e) => {
       if (!WALK_KEYS.has(e.code) || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (useUI.getState().overlay) return;
+      if (useUI.getState().overlay || useUI.getState().videoOpen) return;
       held.add(e.code);
       e.preventDefault();
       const ui = useUI.getState();
@@ -196,7 +196,7 @@ export function LookControls({ standpoints, initial = 'center', bounds = { half:
       if (document.pointerLockElement === el) document.exitPointerLock();
     };
     const unsubUI = useUI.subscribe((u) => {
-      if (u.overlay || u.helpOpen || u.journalOpen || u.successOpen || u.fading) release();
+      if (u.overlay || u.helpOpen || u.journalOpen || u.successOpen || u.fading || u.videoOpen) release();
     });
     const unsubP = usePointer.subscribe((p) => p.settingsOpen && release());
     const unsubS = useSettings.subscribe((st) => st.controlMode !== 'mouse' && release());
