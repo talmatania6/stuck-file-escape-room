@@ -63,7 +63,7 @@ export function HelpPanel({ roomN }) {
         <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="סגירה"><IconClose /></button>
       </div>
       <section className="help-chat">
-        <p className="sp-section">שאלה ל{COMPANION_NAME} <small>(ללא עלות בזמן)</small></p>
+        <p className="sp-section">שאלה ל{COMPANION_NAME} <small>(בחינם, לא עולה זמן)</small></p>
         <div className="help-msgs" ref={list} aria-live="polite">
           {msgs.length === 0 && (
             <p className="msg from-c">
@@ -88,7 +88,7 @@ export function HelpPanel({ roomN }) {
           <input id="help-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="כתבו שאלה…" autoComplete="off" />
           <button type="submit" className="btn small">שאלה</button>
         </form>
-        <p className="fine">התשובות נכתבו מראש ואינן נוצרות באמצעות בינה מלאכותית.</p>
+        <p className="fine">התשובות כתובות מראש, זו לא בינה מלאכותית.</p>
       </section>
       {!inHub && (
         <section className="help-hints">
@@ -99,7 +99,7 @@ export function HelpPanel({ roomN }) {
           {more ? (
             confirm ? (
               <div className="confirm">
-                <p>{practice ? 'במצב תרגול אפשר לקבל רמזים ללא הפסד זמן.' : 'קבלת הרמז תוריד 2 דקות מהזמן שנותר. לאשר?'}</p>
+                <p>{practice ? 'במצב תרגול רמזים לא עולים זמן.' : 'קבלת הרמז תוריד 2 דקות מהזמן שנותר. לאשר?'}</p>
                 <div className="row">
                   <button type="button" className="btn warn small" onClick={() => { useGame.getState().buyHint(room.n); sfx.hint(); setConfirm(false); }}>כן, לקבל רמז {practice ? '' : '(2- דק׳)'}</button>
                   <button type="button" className="btn ghost small" onClick={() => setConfirm(false)}>לא עכשיו</button>
@@ -169,7 +169,7 @@ export function Journal({ roomN }) {
       )}
       <div className="journal-page">
         {room && <h3>{room.n === 8 ? 'חדר הבקרה' : `${layerLabel(room.n)} · ${room.he}`}</h3>}
-        {items.length === 0 && <p className="muted journal-empty">עדיין לא אספתם מידע בחדר הזה. כל מידע שתמצאו כאן יישמר בעמוד הזה.</p>}
+        {items.length === 0 && <p className="muted journal-empty">עוד לא מצאתם כלום בחדר הזה. מה שתמצאו פה יישמר בעמוד הזה.</p>}
         {items.map((id) => {
           const e = JOURNAL[id];
           return (
@@ -187,7 +187,7 @@ export function Journal({ roomN }) {
 
 /** The choice after a fixed layer: its short summary video, or straight back to the hall. */
 export const VIDEO_OFFER = {
-  text: 'לפני שממשיכים, אפשר לצפות בסרטון קצר (פחות משתי דקות) שמסכם את מה שלמדתם בשכבה הזאת. השעון מושהה בזמן הצפייה.',
+  text: 'לפני שממשיכים: יש סרטון קצר (פחות משתי דקות) שמסכם את השכבה הזאת. השעון עוצר בזמן הצפייה.',
   watch: 'צפייה בסרטון',
   skip: 'דילוג וחזרה לאולם',
 };
@@ -229,8 +229,8 @@ export function SuccessCard({ roomN, onBack }) {
     if (!open) return undefined;
     sfx.fragment();
     // Ping reads "what we learned" once the success chime has played
-    const t = setTimeout(() => playVoice(room.learn), 900);
-    return () => { clearTimeout(t); stopVoice(); };
+    const t = setTimeout(() => playVoice(room.learn, { who: 'card' }), 900);
+    return () => { clearTimeout(t); stopVoice('card'); };
   }, [open, room.learn]);
   if (!open || roomN === 8) return null;
   return (
@@ -244,11 +244,9 @@ export function SuccessCard({ roomN, onBack }) {
         <span className="kicker">{layerLabel(room.n)} · {room.en} · תוקן</span>
         <h2>{room.lines.solved}</h2>
         <p className="learned"><b>מה למדנו:</b> {room.learn}</p>
-        <p className="video-offer-text">{VIDEO_OFFER.text}</p>
         <div className="row">
-          <button type="button" className="btn" onClick={() => afterSolve(roomN, true)}>{VIDEO_OFFER.watch}</button>
-          <button type="button" className="btn ghost" onClick={() => afterSolve(roomN, false)}>{VIDEO_OFFER.skip}</button>
-          <button type="button" className="link-btn" onClick={() => useUI.getState().setSuccessOpen(false)}>להישאר עוד רגע בחדר</button>
+          <button type="button" className="btn" onClick={onBack}>חזרה לאולם הליבה</button>
+          <button type="button" className="btn ghost" onClick={() => useUI.getState().setSuccessOpen(false)}>להישאר עוד רגע בחדר</button>
         </div>
       </div>
     </div>
@@ -274,7 +272,7 @@ export function TimeUp() {
     <div className="overlay" role="alertdialog" aria-modal="true" aria-label="הזמן נגמר">
       <div className="modal">
         <h2>נגמר הזמן</h2>
-        <p>חצות כבר עברה והקובץ עדיין לא נשלח. המשימה התחרותית הסתיימה, אבל תוכלו להמשיך לתקן את השכבות במצב תרגול, ללא הגבלת זמן.</p>
+        <p>חצות עברה והקובץ עוד לא יצא. המשימה התחרותית נגמרה, אבל אפשר להמשיך לתקן את השכבות במצב תרגול, בלי שעון.</p>
         <div className="row">
           <button type="button" className="btn" onClick={game.enterPractice}>להמשיך במצב תרגול</button>
         </div>

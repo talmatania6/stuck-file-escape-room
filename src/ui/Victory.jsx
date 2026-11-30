@@ -155,7 +155,7 @@ export function Victory() {
         <div className="row v-actions">
           <button type="button" className="btn" onClick={download}>הורדת דף סיכום</button>
           <button type="button" className="btn ghost" onClick={() => resetGame()}>משחק חוזר</button>
-          <p className="fine">דף הסיכום נפתח בדפדפן. תוכלו להדפיס אותו או לשמור אותו כ-PDF.</p>
+          <p className="fine">דף הסיכום נפתח בדפדפן, ומשם אפשר להדפיס או לשמור כ-PDF.</p>
         </div>
 
         <div className="v-learn">

@@ -17,7 +17,7 @@ export function NotesField({ compact }) {
     <label className={`notes-field ${compact ? 'compact' : ''}`}>
       <span>הפתקים שלנו</span>
       <textarea value={notes} onChange={(e) => setNotes(e.target.value)} dir="auto" spellCheck={false}
-        rows={compact ? 3 : 4} placeholder="כתבו כאן הערות והעתיקו מהן לתשובות לפי הצורך" />
+        rows={compact ? 3 : 4} placeholder="אפשר לרשום כאן מה שרוצים ולהעתיק מכאן לתשובה" />
     </label>
   );
 }
@@ -194,7 +194,7 @@ export function MatchBoard({ items, targets, solution, checkLabel = 'בדיקה'
                   draggable
                   onDragStart={(e) => e.dataTransfer.setData('text/plain', item.id)}
                   onClick={() => unplace(t.id)}
-                  title="לחצו כדי להחזיר את הפריט"
+                  title="לחיצה מחזירה את הפריט"
                 >
                   {renderItem(item)}
                   {state === 'ok' && stampOnOk && <span className="stamp">אושר</span>}

@@ -6,6 +6,7 @@ import { setMuted, setTension } from '../audio/audio';
 import { doorPos } from '../hub/HubScene';
 import { IconBack, IconBook, IconCompass, IconMore, IconMute, IconRestart, IconSound } from './Icons';
 import { IconGear } from './Settings';
+import { LayerVideoButton } from './LayerVideo';
 import { usePointer } from '../game/settings';
 
 export function useNow(ms = 250) {
@@ -142,6 +143,7 @@ export function HUD({ room }) {
             <span>לדלת הפעילה</span>
           </button>
         )}
+        {inRoom && room.n <= 7 && <LayerVideoButton n={room.n} />}
         <HintButton />
         <JournalButton />
         <Timer />

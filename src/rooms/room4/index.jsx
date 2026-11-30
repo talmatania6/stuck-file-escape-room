@@ -25,12 +25,12 @@ const UDP_Q = [
   { q: 'באיזו שכבה ביטים עוברים כאותות חשמל, אור או רדיו?', a: ['הפיזית', 'הרשת', 'היישום'], ok: 0 },
   { q: 'לפי איזה מידע שכבת הקו מזהה את מכשיר היעד ברשת הביתית?', a: ['כתובת IP', 'כתובת MAC', 'שם הקובץ'], ok: 1 },
   { q: 'מי בוחר את הדרך בין רשתות שונות?', a: ['מתג', 'כבל', 'נתב'], ok: 2 },
-  { q: 'בשיחת וידאו, מה חשוב יותר?', a: ['שהווידאו יתנגן ברצף וללא עיכובים', 'שכל פריים יגיע, גם באיחור'], ok: 0 },
+  { q: 'בשיחת וידאו, מה חשוב יותר?', a: ['שהווידאו יזרום בלי עיכובים', 'שכל פריים יגיע, גם באיחור'], ok: 0 },
 ];
 const TCP_Q = [
   { q: 'באיזה פרוטוקול כדאי לשלוח קובץ שחייב להגיע בשלמותו?', a: ['UDP', 'TCP'], ok: 1 },
   { q: 'מה TCP עושה כשאחד מחלקי המידע לא מגיע ליעד?', a: ['מוותר עליו', 'שולח אותו שוב', 'מוחק את כל הקובץ'], ok: 1 },
-  { q: 'למה החלקים ממוספרים?', a: ['כדי שיהיו מהירים יותר', 'כדי להצפין אותם', 'כדי לסדר אותם לפי הסדר ולזהות חלקים חסרים'], ok: 2 },
+  { q: 'למה החלקים ממוספרים?', a: ['כדי שיהיו מהירים יותר', 'כדי להצפין אותם', 'כדי לסדר אותם מחדש ולגלות מה חסר'], ok: 2 },
 ];
 const UDP_SECONDS = 10;
 
@@ -101,13 +101,13 @@ export function Scene() {
       <LightPanel p={[1.4, 3.78, 0.8]} color="#fff0dc" light={9} />
       <Pl p={[0, 0.005, -2.0]} rot={[-Math.PI / 2, 0, 0]} s={[6.4, 0.12]} map={floorLine} r={0.7} />
       <Crates solved={solved} />
-      <Interactable label={solved ? 'מסוף המשלוחים. כל החלקים כבר הגיעו' : 'מסוף המשלוחים. לחצו כדי להתחיל'} standpoint="console" onActivate={() => (solved ? say('companion', 'כל החלקים כבר הגיעו.') : open('ship'))}>
+      <Interactable label={solved ? 'מסוף המשלוחים. כל החלקים כבר הגיעו' : 'להפעיל את מסוף המשלוחים'} standpoint="console" onActivate={() => (solved ? say('companion', 'כל החלקים כבר הגיעו.') : open('ship'))}>
         <group position={[1.6, 0, -1.5]}>
           <Box p={[0, 0.55, 0]} s={[0.7, 1.1, 0.5]} c="#3a3532" m={0.6} r={0.45} />
           <group position={[0, 1.3, 0.02]} rotation={[-0.35, 0, 0]}>
             <Box s={[0.66, 0.44, 0.05]} c="#141517" m={0.5} r={0.4} />
             <Sign p={[0, 0, 0.027]} s={[0.6, 0.38]} lit w={600} h={380} bg="#16110c" pad={30} align="center" aged={false}
-              lines={solved ? [{ text: '5/5 הגיעו', size: 72, color: '#65CDAA', font: 'Rubik' }] : [{ text: 'משלוחים', size: 62, color: '#DDE8EF', font: 'Rubik' }, { text: 'UDP · TCP', size: 52, color: '#FFB547', dir: 'ltr', align: 'center', gap: 14 }, { text: 'לחצו כדי להתחיל', size: 36, color: '#b9a99a', gap: 10 }]} />
+              lines={solved ? [{ text: '5/5 הגיעו', size: 72, color: '#65CDAA', font: 'Rubik' }] : [{ text: 'משלוחים', size: 62, color: '#DDE8EF', font: 'Rubik' }, { text: 'UDP · TCP', size: 52, color: '#FFB547', dir: 'ltr', align: 'center', gap: 14 }, { text: 'לחצו להתחלה', size: 36, color: '#b9a99a', gap: 10 }]} />
           </group>
         </group>
       </Interactable>
@@ -215,12 +215,12 @@ function ShipOverlay() {
           <div className="ship-compare">
             <div className="sc udp">
               <span className="sc-tag" dir="ltr">UDP</span>
-              <b>שליחה מהירה, ללא בדיקת הגעה</b>
+              <b>מהר, בלי לבדוק שהגיע</b>
               <span>{UDP_Q.length} שאלות · {UDP_SECONDS} שניות לכל אחת. טעות = חבילה שאבדה.</span>
             </div>
             <div className="sc tcp">
               <span className="sc-tag" dir="ltr">TCP</span>
-              <b>שליחה אמינה, עם בדיקת הגעה</b>
+              <b>לאט יותר, אבל הכול מגיע</b>
               <span>{TCP_Q.length} שאלות. טעות = החבילה נשלחת שוב.</span>
             </div>
           </div>
@@ -245,7 +245,7 @@ function ShipOverlay() {
           <Packets list={(round === 'udp' ? udpRes : tcpRes).map((v, j) => (j === i && !v ? 'now' : v))} />
           <div className="quiz-head">
             <span>חבילה {i + 1} מתוך {round === 'udp' ? UDP_Q.length : TCP_Q.length}</span>
-            {round === 'udp' && <span className={`countdown ${left <= 3 ? 'urgent' : ''}`}>{talking ? 'השעון מושהה בזמן שפינג מדברת' : `${Math.max(0, left)} שנ׳`}</span>}
+            {round === 'udp' && <span className={`countdown ${left <= 3 ? 'urgent' : ''}`}>{talking ? 'השעון מחכה שפינג תסיים' : `${Math.max(0, left)} שנ׳`}</span>}
           </div>
           <p className="quiz-q">{q.q}</p>
           <div className="quiz-answers">

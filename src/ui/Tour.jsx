@@ -5,12 +5,13 @@ import { useGame, useUI } from '../game/store';
  * Highlights one element on screen: dims everything else, rings the element,
  * and points at it with a bouncing arrow and a short explanation.
  */
-function Spotlight({ selector, title, text, step, total, onNext, onSkip, nextLabel = 'הבנתי' }) {
+function Spotlight({ selector, title, text, step, total, onNext, onSkip, nextLabel = 'הבנתי', holdBubble = true }) {
   const [rect, setRect] = useState(null);
   useEffect(() => {
+    if (!holdBubble) return undefined; // a short tip lets Ping finish her sentence
     useUI.setState({ spotlight: true });
     return () => useUI.setState({ spotlight: false });
-  }, []);
+  }, [holdBubble]);
   useLayoutEffect(() => {
     let raf;
     const measure = () => {
@@ -52,10 +53,10 @@ function Spotlight({ selector, title, text, step, total, onNext, onSkip, nextLab
 }
 
 const ROOM_TOUR = [
-  { selector: '.standpoints', title: 'מפת החדר', text: 'אפשר לעבור במהירות בין האזורים החשובים בחדר או לנוע באמצעות מקשי W A S D או החיצים. חפצים שאפשר להפעיל מודגשים בהילה כשמכוונים אליהם.' },
+  { selector: '.standpoints', title: 'מפת החדר', text: 'מעבר מהיר לכל אזור חשוב בחדר. אפשר גם ללכת עם W A S D או עם החיצים. חפץ שאפשר להפעיל מקבל הילה כשעוברים עליו.' },
   { selector: '.hud .timer', title: 'השעון', text: 'יש לכם 30 דקות לכל המשימה. השעון ממשיך לרוץ גם כשאתם נמצאים באולם ובין החדרים.' },
-  { selector: '.file-progress', title: 'הקובץ של נועה', text: 'בכל פעם שתתקנו שכבה, תידלק נקודה נוספת. כך תוכלו לעקוב אחר ההתקדמות שלכם.' },
-  { selector: '.hud .hint-btn', title: 'נתקעתם?', text: 'כאן תוכלו לקבל הכוונה, לשאול את פינג (בחינם) או לבקש רמז מגליץ׳ (2 דקות).' },
+  { selector: '.file-progress', title: 'הקובץ של נועה', text: 'כל שכבה שתתקנו מדליקה עוד נקודה, ככה רואים כמה כבר התקדמתם.' },
+  { selector: '.hud .hint-btn', title: 'נתקעתם?', text: 'פה מקבלים כיוון. משם אפשר גם לשאול את פינג (בחינם) או לקחת רמז מגליץ׳ (2 דקות).' },
 ];
 
 /** First visit to room 1: a short tour of the screen, after the "turn around / click" coach marks. */
@@ -96,15 +97,28 @@ export function JournalTip() {
   useEffect(() => {
     if (journalOpen && count > 0 && !done) finish();
   }, [journalOpen, count, done, finish]);
-  if (done || count === 0 || busy || tourRunning) return null;
+  const show = !(done || count === 0 || busy || tourRunning);
+  // in the middle of the game the mouse is locked to the view, so the tip must not wait for a click
+  // on its button: it goes away by itself, or with any click / key in the game
+  useEffect(() => {
+    if (!show) return undefined;
+    const t = setTimeout(finish, 6000);
+    const onKey = (e) => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) finish(); };
+    const onDown = () => { if (document.pointerLockElement) finish(); };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onDown);
+    return () => { clearTimeout(t); window.removeEventListener('keydown', onKey); window.removeEventListener('mousedown', onDown); };
+  }, [show, finish]);
+  if (!show) return null;
   return (
     <Spotlight
       selector=".journal-btn"
       title="נשמר ביומן"
-      text="כל רמז שתמצאו יישמר ביומן, בעמוד של החדר המתאים. תוכלו לעיין בו בכל רגע, בלי לחפש אותו שוב בחדר או לזכור אותו בעל פה."
+      text="כל מה שתמצאו נשמר פה, עמוד לכל חדר. ככה לא צריך לחזור לחפש או לזכור בעל פה."
       step={1}
       total={1}
       nextLabel="פתיחת היומן"
+      holdBubble={false}
       onNext={() => { finish(); useUI.getState().setJournalOpen(true); }}
       onSkip={finish}
     />

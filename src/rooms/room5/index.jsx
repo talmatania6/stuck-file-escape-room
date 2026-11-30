@@ -108,7 +108,7 @@ export function Scene() {
           <pointLight position={[0, 2.6, 0]} color="#ffc98a" intensity={7} distance={7} decay={1.5} />
         </group>
       ))}
-      <Interactable label={solved ? 'לוח החיבורים. הסשן כבר שוחזר' : 'לוח החיבורים. כאן מסדרים את ההודעות'} standpoint="board" onActivate={() => (solved ? say('companion', 'הסשן כבר שוחזר.') : open('order'))}>
+      <Interactable label={solved ? 'לוח החיבורים. הסשן כבר שוחזר' : 'לסדר את ההודעות בלוח החיבורים'} standpoint="board" onActivate={() => (solved ? say('companion', 'הסשן כבר שוחזר.') : open('order'))}>
         <Switchboard solved={solved} />
       </Interactable>
       {/* operator desk with the logbook */}
@@ -124,7 +124,7 @@ export function Scene() {
           <torusGeometry args={[0.09, 0.012, 8, 20, Math.PI]} />
           <meshStandardMaterial color="#2b2b2b" />
         </mesh>
-        <Interactable label={logRead ? 'כבר קראתם את יומן המרכזייה. הוא שמור ביומן המשימה' : 'יומן המרכזייה. לחצו כדי לקרוא'} standpoint="desk" onActivate={() => findClue('r5-log', R.lines.log)}>
+        <Interactable label={logRead ? 'את יומן המרכזייה כבר קראתם, הוא ביומן' : 'לקרוא את יומן המרכזייה'} standpoint="desk" onActivate={() => findClue('r5-log', R.lines.log)}>
           <Box p={[-0.05, 0.775, 0.05]} s={[0.36, 0.03, 0.5]} c="#6b2f2a" r={0.7} />
           <Pl p={[-0.05, 0.792, 0.05]} rot={[-Math.PI / 2, 0, Math.PI / 2]} s={[0.46, 0.32]} map={book} r={0.8} />
         </Interactable>
@@ -163,24 +163,36 @@ function OrderOverlay() {
       return n;
     });
   };
-  // drag with the mouse or a finger: the message follows the pointer from slot to slot
+  // drag with the mouse or a finger: the message is lifted, follows the pointer,
+  // and the others make room for it as it passes their middle
+  const listRef = useRef();
   const startDrag = (e, id) => {
     if (e.button !== undefined && e.button !== 0) return;
     if (e.target.closest('button')) return;
+    const list = listRef.current;
+    const el = e.currentTarget;
+    if (!list || !el) return;
     e.preventDefault();
     setDragId(id);
     sfx.pick();
+    const top0 = () => list.getBoundingClientRect().top;
+    const grab = e.clientY - top0() - el.offsetTop; // where on the message it was picked up
+    el.style.transition = 'none';
     const onMove = (ev) => {
-      const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.order-item');
-      if (!el) return;
-      const to = Number(el.dataset.index);
+      const y = ev.clientY - top0(); // pointer, in list coordinates
+      const others = [...list.children].filter((c) => c !== el);
+      const to = others.filter((c) => c.offsetTop + c.offsetHeight / 2 < y - grab + el.offsetHeight / 2).length;
       const from = orderRef.current.indexOf(id);
-      if (!Number.isNaN(to) && to !== from) move(from, to);
+      if (to !== from) move(from, to);
+      // follow the pointer (measured after React has moved the message to its new slot)
+      requestAnimationFrame(() => { el.style.transform = `translateY(${y - grab - el.offsetTop}px) scale(1.02)`; });
     };
     const onUp = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
+      el.style.transition = 'transform 0.18s ease-out';
+      el.style.transform = '';
       setDragId(null);
       sfx.drop();
     };
@@ -193,7 +205,7 @@ function OrderOverlay() {
     setResult(res);
     if (res.every(Boolean)) {
       sfx.success();
-      setMsg({ kind: 'ok', text: 'הסשן שוחזר בהצלחה, מהפתיחה ועד הסגירה, כולל הניתוק והחידוש.' });
+      setMsg({ kind: 'ok', text: 'הסשן שוחזר: פתיחה, ניתוק, חידוש וסגירה, כל אחד במקום שלו.' });
       setTimeout(() => {
         close();
         useGame.getState().solveRoom(5);
@@ -208,7 +220,7 @@ function OrderOverlay() {
   return (
     <Device title="לוח החיבורים" subtitle="ההודעות בין המחשב של נועה לשרת התערבבו. גררו אותן לפי סדר התרחשותן, מהראשונה למעלה ועד האחרונה למטה." wide tone="copper" clues={['r5-log']}>
       <div className="chat-legend" aria-hidden="true"><span className="me">המחשב של נועה</span><span className="sys">המרכזייה</span><span className="them">השרת</span></div>
-      <ol className="order-list chat">
+      <ol className="order-list chat" ref={listRef}>
         {order.map((id, i) => {
           const line = LINES.find((l) => l.id === id);
           return (
@@ -218,6 +230,7 @@ function OrderOverlay() {
               className={`order-item side-${SIDE[line.who] || 'sys'} ${dragId === id ? 'dragging' : ''} ${result ? (result[i] ? 'ok' : 'bad') : ''}`}
               onPointerDown={(e) => startDrag(e, id)}
             >
+              <span className="order-grip" aria-hidden="true" title="גררו למעלה או למטה">⠿</span>
               <span className="order-num">{i + 1}</span>
               <span className="order-text">
                 <small>{line.who}</small>

@@ -55,7 +55,7 @@ export function HintPanel() {
       )}
       {inRoom && (
         <button type="button" className="link-btn hint-more" onClick={() => { setOpen(false); useUI.getState().setHelpOpen(true); }}>
-          אם נתקעתם, תוכלו לשאול את פינג (חינם) או לקבל רמז מגליץ׳ (2 דק׳)
+          תקועים? אפשר לשאול את פינג (חינם) או לקחת רמז מגליץ׳ (2 דק׳)
         </button>
       )}
     </aside>

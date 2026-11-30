@@ -428,3 +428,17 @@ body.reduce-motion .clue-note { animation: none; }
 /* after a fixed layer: the short summary video is a choice */
 .video-offer-text { margin: 0; color: var(--t2); font-size: 15px; }
 .video-offer h2 { margin: 0; font-size: 24px; }
+
+/* "רוצה להיזכר בחומר?" – the layer video, a clearly visible button in each room */
+.hud .lv-btn { background: #7c4dff; border: 1px solid #9a78ff; color: #fff; font-weight: 600; }
+.hud .lv-btn:hover { background: #8d63ff; }
+.hud .lv-btn svg { color: #fff; }
+
+/* room 5: messages that clearly look draggable – a grip, a lift on hover, follows the pointer */
+.order-list.chat { position: relative; }
+.order-list.chat .order-item { position: relative; }
+.order-list.chat .order-item:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+.order-list.chat .order-grip { font-size: 22px; line-height: 1; color: var(--muted, #8a94a3); cursor: grab; padding: 0 2px; }
+.order-list.chat .order-item:hover .order-grip { color: #fff; }
+.order-list.chat .order-item.dragging { z-index: 3; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 0 2px #ffb547; }
+.order-list.chat .order-item.dragging .order-grip { color: #ffb547; cursor: grabbing; }

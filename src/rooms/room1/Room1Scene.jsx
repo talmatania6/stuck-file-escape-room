@@ -295,7 +295,7 @@ function MainCabinet({ power, solved }) {
 
   return (
     <group position={[-1.5, 0, -HALF]}>
-      <Interactable label={solved ? 'לוח החשמל. אספקת החשמל תקינה' : open ? 'לוח החשמל פתוח. לחצו כדי לסגור' : 'לוח החשמל. לחצו כדי לפתוח'} standpoint="cabinet" onActivate={activate}>
+      <Interactable label={solved ? 'לוח החשמל. אספקת החשמל תקינה' : open ? 'לסגור את לוח החשמל' : 'לפתוח את לוח החשמל'} standpoint="cabinet" onActivate={activate}>
         {/* hollow box: back, sides, top, bottom */}
         <mesh position={[0, 1.15, 0.02]}><boxGeometry args={[1.6, 2.0, 0.04]} /><meshStandardMaterial map={tex.inner} metalness={0.5} roughness={0.6} /></mesh>
         <mesh position={[-0.79, 1.15, 0.24]}><boxGeometry args={[0.03, 2.0, 0.46]} /><meshStandardMaterial map={tex.body} metalness={0.6} roughness={0.5} /></mesh>
@@ -388,7 +388,7 @@ function Voltmeter({ power, solved }) {
   });
   return (
     <group position={[0.35, 1.72, -HALF]}>
-      <Interactable label={solved ? 'מד המתח. המתח תקין' : 'מד המתח. לחצו כדי לבדוק אותו'} standpoint="cabinet" onActivate={() => say('companion', solved ? LINES.voltOn : LINES.voltOff)}>
+      <Interactable label={solved ? 'מד המתח. המתח תקין' : 'לבדוק את מד המתח'} standpoint="cabinet" onActivate={() => say('companion', solved ? LINES.voltOn : LINES.voltOff)}>
         <mesh position={[0, 0, 0.04]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.24, 0.24, 0.08, 40]} />
           <meshStandardMaterial color="#2f363c" metalness={0.7} roughness={0.4} />
@@ -507,7 +507,7 @@ function SignalGenerator() {
   };
   return (
     <group position={[-0.05, 0.93, -0.15]}>
-      <Interactable label={playing ? 'מחולל האותות משדר. הקשיבו לצפצופים' : played ? 'מחולל האותות. לחצו כדי לשמוע שוב' : 'מחולל האותות. לחצו כדי לשמוע את האותות'} standpoint="bench" onActivate={activate}>
+      <Interactable label={playing ? 'מחולל האותות משדר. הקשיבו לצפצופים' : played ? 'להשמיע שוב את האות' : 'להשמיע את מחולל האותות'} standpoint="bench" onActivate={activate}>
         <mesh position={[0, 0.18, 0]}><boxGeometry args={[0.46, 0.36, 0.74]} /><meshStandardMaterial map={tex.body} metalness={0.6} roughness={0.45} /></mesh>
         {/* front panel faces +x (into the room) */}
         <mesh position={[0.231, 0.235, -0.11]} rotation={[0, Math.PI / 2, 0]} userData={{ noHighlight: true }}>
@@ -593,7 +593,7 @@ function Locker() {
   return (
     <group position={[2, 0, HALF]}>
       <Interactable
-        label={open ? 'ארונית הצוות פתוחה. לחצו כדי לסגור' : 'ארונית הצוות. לחצו כדי לפתוח'}
+        label={open ? 'לסגור את ארונית הצוות' : 'לפתוח את ארונית הצוות'}
         standpoint="locker"
         onActivate={() => {
           setOpen((o) => !o);
@@ -621,7 +621,7 @@ function Locker() {
           <mesh position={[-0.9, -0.05, -0.03]}><boxGeometry args={[0.03, 0.2, 0.03]} /><meshStandardMaterial color="#20252a" metalness={0.8} roughness={0.3} /></mesh>
         </group>
         {/* the briefing card taped inside, readable once the locker is open */}
-        <Interactable label={read ? 'כבר קראתם את התדריך. הוא שמור ביומן' : 'תדריך המשמרת. לחצו כדי לקרוא'} enabled={open} onActivate={() => openOverlay('note')}>
+        <Interactable label={read ? 'את התדריך כבר קראתם, הוא ביומן' : 'לקרוא את תדריך המשמרת'} enabled={open} onActivate={() => openOverlay('note')}>
           <mesh position={[-0.12, 1.12, -0.045]} rotation={[0, Math.PI, 0]}>
             <planeGeometry args={[0.44, 0.29]} />
             <meshStandardMaterial map={tex.card} roughness={0.85} />
@@ -778,7 +778,7 @@ function Keypad({ solved }) {
   return (
     <group position={[4.47, 1.38, -1.62]} rotation={[0, -Math.PI / 2, 0]}>
       <Interactable
-        label={solved ? 'לוח הקוד. הקוד כבר התקבל' : 'לוח הקוד של הדלת. לחצו כדי להזין קוד'}
+        label={solved ? 'לוח הקוד. הקוד כבר התקבל' : 'להקליד קוד בלוח שליד הדלת'}
         standpoint="door"
         onActivate={() => (solved ? say('companion', 'הקוד כבר התקבל.') : openOverlay('keypad'))}
       >

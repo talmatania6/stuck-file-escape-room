@@ -112,7 +112,7 @@ export function Scene() {
         <Pl p={[0, 0, 0.045]} s={[4.0, 2.05]} map={map} basic />
       </group>
       {/* routing desk */}
-      <Interactable label={solved ? 'עמדת הניתוב. המסלול כבר נבחר' : 'עמדת הניתוב. כאן בוחרים מסלול'} standpoint="desk" onActivate={() => (solved ? say('companion', 'המסלול כבר נבחר.') : open('route'))}>
+      <Interactable label={solved ? 'עמדת הניתוב. המסלול כבר נבחר' : 'לבחור מסלול בעמדת הניתוב'} standpoint="desk" onActivate={() => (solved ? say('companion', 'המסלול כבר נבחר.') : open('route'))}>
         <group position={[0, 0, -1.55]}>
           <Box p={[0, 0.74, 0]} s={[2.2, 0.06, 0.8]} map={desk} r={0.5} />
           <Box p={[-1.0, 0.37, 0]} s={[0.08, 0.74, 0.7]} c="#2a302d" m={0.6} r={0.4} />
@@ -133,7 +133,7 @@ export function Scene() {
         </group>
       </Interactable>
       {/* router rack */}
-      <Interactable label="ארון הנתבים. לחצו כדי לבחון אותו" standpoint="rack" onActivate={() => say('companion', R.lines.rack)}>
+      <Interactable label="להסתכל על ארון הנתבים" standpoint="rack" onActivate={() => say('companion', R.lines.rack)}>
         <group position={[-3.15, 0, 0.6]}>
           <Box p={[0, 1.1, 0]} s={[0.7, 2.2, 0.9]} c="#1d2321" m={0.6} r={0.4} />
           {['R1', 'R2', 'R3', 'R4', 'R5', 'R6'].map((id, i) => (
@@ -146,7 +146,7 @@ export function Scene() {
         </group>
       </Interactable>
       {/* status board */}
-      <Interactable label={statusRead ? 'כבר בדקתם את לוח הסטטוס. המידע שמור ביומן' : 'לוח הסטטוס של הנתבים. לחצו כדי לקרוא'} standpoint="board" onActivate={() => { findClue('r3-status', R.lines.status); findClue('r3-server'); }}>
+      <Interactable label={statusRead ? 'את לוח הסטטוס כבר בדקתם, זה ביומן' : 'לקרוא את לוח הסטטוס של הנתבים'} standpoint="board" onActivate={() => { findClue('r3-status', R.lines.status); findClue('r3-server'); }}>
         {/* between the wall pilasters (z 0.3 and 2.5), so nothing stands in front of it */}
         <group position={[3.42, 1.75, 1.4]} rotation={[0, -Math.PI / 2, 0]}>
           <Box s={[1.7, 1.25, 0.06]} c="#121615" m={0.5} r={0.4} />
@@ -232,7 +232,7 @@ function RouteOverlay() {
           );
         })}
       </svg>
-      {!known && <Feedback kind="info">בלוח הסטטוס בחדר תוכלו לבדוק אילו נתבים תקינים.</Feedback>}
+      {!known && <Feedback kind="info">איזה נתב תקין? זה כתוב בלוח הסטטוס בחדר.</Feedback>}
       <div className="route-list" role="radiogroup" aria-label="מסלולים">
         {ROUTES.map((r) => (
           <button key={r.id} type="button" role="radio" aria-checked={pick === r.id} className={`route-btn ${pick === r.id ? 'on' : ''}`}
@@ -245,7 +245,7 @@ function RouteOverlay() {
         ))}
       </div>
       <div className="device-actions">
-        <button type="button" className="btn" onClick={send}>שליחה במסלול הנבחר</button>
+        <button type="button" className="btn" onClick={send}>שליחה במסלול הזה</button>
         <span className="muted small">בחירה במסלול שגוי תעלה לכם בדקה</span>
         {msg && <Feedback kind={msg.kind}>{msg.text}</Feedback>}
       </div>

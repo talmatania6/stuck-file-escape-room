@@ -108,7 +108,7 @@ function Door({ layer, state, opening, unlocking, onClick }) {
   const a = doorAngle(layer.n);
   return (
     <group position={[Math.sin(a) * DOOR_R, 0, -Math.cos(a) * DOOR_R]} rotation={[0, -a, 0]}>
-      <Interactable label={state === 'active' ? `שכבה ${layer.n}. הדלת פתוחה. לחצו כדי להיכנס` : state === 'done' ? `שכבה ${layer.n} כבר תוקנה. אפשר להיכנס שוב` : `שכבה ${layer.n}. הדלת עדיין נעולה`} onActivate={onClick}>
+      <Interactable label={state === 'active' ? `להיכנס לשכבה ${layer.n}` : state === 'done' ? `שכבה ${layer.n} כבר תוקנה. אפשר להיכנס שוב` : `שכבה ${layer.n}. הדלת עדיין נעולה`} onActivate={onClick}>
         {/* deep portal */}
         {/* slim matte frame (no metal textures: cheaper and calmer) */}
         <Box p={[-1.06, 1.75, 0.1]} s={[0.18, 3.5, 0.5]} c="#1b2026" m={0.35} r={0.55} />
@@ -317,7 +317,7 @@ function Core({ solved, onActivate, celebrate }) {
   });
   return (
     <group>
-      <Interactable label={ready ? 'עמדת השליחה. לחצו כדי לשלוח את הקובץ' : 'ליבת המערכת. כאן תוכלו לראות כמה שכבות כבר תוקנו'} onActivate={onActivate}>
+      <Interactable label={ready ? 'לשלוח את הקובץ' : 'ליבת המערכת: כמה שכבות כבר תוקנו'} onActivate={onActivate}>
         {/* floor platform */}
         <Cyl p={[0, 0.04, 0]} a={[1.9, 2.0, 0.08, 64]} c="#2c3136" m={0.7} r={0.35} />
         <mesh position={[0, 0.085, 0]} rotation={[-Math.PI / 2, 0, 0]} userData={{ noHighlight: true }}>

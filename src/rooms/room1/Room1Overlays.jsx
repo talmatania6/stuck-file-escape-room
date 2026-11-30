@@ -23,7 +23,7 @@ function SignalStrip() {
   return (
     <div className="signal-strip">
       <button type="button" className="btn ghost small" onClick={play}>השמעה חוזרת</button>
-      <div className="bars" aria-label="ייצוג חזותי של האות: פסים קצרים וארוכים בהתאם למשך הצפצופים">
+      <div className="bars" aria-label="האות בציור: פס קצר לצפצוף קצר, פס ארוך לצפצוף ארוך">
         {CODE.split('').map((b, i) => (
           <span key={i} className={`bar ${i === active ? 'on' : ''}`} style={{ width: `${(b === '1' ? BEEP.long : BEEP.short) * 120}px` }} />
         ))}

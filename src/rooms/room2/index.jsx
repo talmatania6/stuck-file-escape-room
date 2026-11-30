@@ -59,7 +59,7 @@ function Devices({ solved }) {
       <meshStandardMaterial ref={(el) => (leds.current[i] = el)} color="#111" emissive={done[i] ? '#65CDAA' : '#FFB547'} emissiveIntensity={1} toneMapped={false} />
     </mesh>
   );
-  const label = (i, name, it) => (done[i] ? `${name}: כבר בדקתם את הכתובת. היא שמורה ביומן` : `${name}: לחצו כדי לבדוק את הכתובת של ${it}`);
+  const label = (i, name, it) => (done[i] ? `${name}: כבר בדקתם את הכתובת. היא שמורה ביומן` : `${name}: לבדוק את הכתובת של ${it}`);
   return (
     <group>
       {/* long table along the east wall */}
@@ -154,13 +154,13 @@ function Terminal({ solved }) {
   const open = useUI((s) => s.openOverlay);
   return (
     <group position={[0, 0, -1.75]}>
-      <Interactable label={solved ? 'מסוף המיון. כל החבילות כבר נמסרו' : 'מסוף המיון. כאן ממיינים את החבילות'} standpoint="terminal" onActivate={() => (solved ? useUI.getState().say('companion', 'כל החבילות כבר נמסרו.') : open('sort'))}>
+      <Interactable label={solved ? 'מסוף המיון. כל החבילות כבר נמסרו' : 'למיין את החבילות במסוף'} standpoint="terminal" onActivate={() => (solved ? useUI.getState().say('companion', 'כל החבילות כבר נמסרו.') : open('sort'))}>
         <Box p={[0, 0.45, 0]} s={[1.3, 0.9, 0.5]} c="#3a4550" m={0.55} r={0.45} />
         <Box p={[0, 0.91, 0]} s={[1.36, 0.04, 0.56]} c="#1d2227" m={0.5} r={0.35} />
         <group position={[0, 1.18, -0.05]} rotation={[-0.3, 0, 0]}>
           <Box s={[0.9, 0.52, 0.05]} c="#15191d" m={0.5} r={0.4} />
           <Sign p={[0, 0, 0.027]} s={[0.84, 0.46]} lit w={768} h={420} bg={solved ? '#0e2a22' : '#0c1a24'} pad={40} align="center" aged={false}
-            lines={solved ? [{ text: 'המיון הושלם', size: 72, color: '#65CDAA', font: 'Rubik' }] : [{ text: 'מסוף המיון', size: 66, color: '#DDE8EF', font: 'Rubik' }, { text: '3 חבילות ממתינות', size: 46, color: '#FFB547', gap: 20 }, { text: 'לחצו כדי למיין', size: 38, color: '#9fb3c6', gap: 16 }]} />
+            lines={solved ? [{ text: 'המיון הושלם', size: 72, color: '#65CDAA', font: 'Rubik' }] : [{ text: 'מסוף המיון', size: 66, color: '#DDE8EF', font: 'Rubik' }, { text: '3 חבילות ממתינות', size: 46, color: '#FFB547', gap: 20 }, { text: 'לחצו למיון', size: 38, color: '#9fb3c6', gap: 16 }]} />
         </group>
       </Interactable>
     </group>
@@ -181,7 +181,7 @@ function MailWall() {
           </group>
         );
       })}
-      <Interactable label={read ? 'כבר קראתם את השלט. כלל המיון שמור ביומן' : 'שלט המיון. לחצו כדי לקרוא'} standpoint="mail" onActivate={() => findClue('r2-rule', 'בחדר הזה יש כלל אחד: הכתובת קובעת, לא השם. שמרתי את הכלל ביומן.')}>
+      <Interactable label={read ? 'את השלט כבר קראתם, הכלל ביומן' : 'לקרוא את שלט המיון'} standpoint="mail" onActivate={() => findClue('r2-rule', 'בחדר הזה יש כלל אחד: הכתובת קובעת, לא השם. שמרתי את הכלל ביומן.')}>
         <Sign p={[0.08, 2.5, 0]} rot={[0, Math.PI / 2, 0]} s={[1.6, 0.36]} lit w={1024} h={230} bg="#cfc5b1" border="#5b4636" pad={30} align="center"
           lines={[{ text: 'נוהל מיון', size: 64, color: '#2a2016', font: 'Rubik' }, { text: 'כל חבילה נמסרת לפי כתובת ה-MAC של היעד', size: 44, color: '#2a2016', weight: 500 }]} />
       </Interactable>
@@ -238,7 +238,7 @@ function SortOverlay() {
   const missing = TARGETS.filter((t) => !journal.includes(t.id)).length;
   return (
     <Device title="מסוף המיון" subtitle="גררו כל חבילה למכשיר שכתובת ה-MAC שלו תואמת לכתובת שעל החבילה" wide clues={['r2-rule', 'r2-laptop', 'r2-phone', 'r2-printer']}>
-      {missing > 0 && <Feedback kind="info">{R.lines.missing} ({missing} מכשירים שטרם נבדקו)</Feedback>}
+      {missing > 0 && <Feedback kind="info">{R.lines.missing} ({missing} מכשירים עוד לא נבדקו)</Feedback>}
       <MatchBoard
         items={PARCELS}
         targets={TARGETS}

@@ -166,13 +166,6 @@ export function afterSolve(n, watch) {
 export function leaveRoom(n) {
   const ui = useUI.getState();
   const g0 = useGame.getState();
-  // a fixed layer ends with its short summary video (once); the video then leads back to the hall
-  if (n <= 7 && g0.solved.includes(n) && !roomFlag(g0, n, 'video')) {
-    // first time out of a fixed room: offer the short summary video (watch or skip)
-    ui.setSuccessOpen(false);
-    useUI.setState({ videoOffer: n });
-    return;
-  }
   ui.setFading(true);
   ui.setSuccessOpen(false);
   setTimeout(() => {
@@ -284,10 +277,8 @@ export const useUI = create((set, get) => ({
   videoOffer: null,
   openVideo: (videoOpen) => set({ videoOpen }),
   closeVideo: () => {
-    const n = get().videoOpen;
+    // the videos are a reminder of the material, opened from the room's top bar: back to the room
     set({ videoOpen: null });
-    // the videos are the summary after a solved layer: when it ends (or is skipped), back to the hall
-    if (n) leaveRoom(n);
   },
 
   /* Speech bubbles: a short queue of lines, advanced by the player. */

@@ -24,7 +24,7 @@ export function Tutorial() {
   const content = [
     { icon: <IconMouse />, text: useSettings.getState().controlMode === 'mouse' ? 'לחצו על המסך והזיזו את העכבר כדי להסתובב. נסו להביט גם לאחור.' : 'גררו את המסך כדי להסתובב. נסו להביט גם לאחור.' },
     { icon: <IconHand />, text: 'יופי. עכשיו לחצו על חפץ שמוקף בהילה, למשל המכשיר שעל שולחן העבודה.' },
-    { icon: <IconSearch />, text: 'ככה תוכלו להסתכל סביבכם בחדר. חלק מהחפצים ניתנים לפתיחה, אז כדאי לבדוק גם ארונות ומגירות.' },
+    { icon: <IconSearch />, text: 'ככה מסתובבים בחדר. חלק מהחפצים נפתחים, אז שווה לבדוק ארונות ומגירות.' },
   ][Math.min(step, 2)];
   return (
     <div className={`coach ${step >= 2 ? 'done' : ''}`} role="status">

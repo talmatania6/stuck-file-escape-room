@@ -4,7 +4,7 @@ import { COMPANION_NAME } from '../game/rooms';
 import { companionPortrait } from '../companion/companionSheet';
 import { companionAnchor } from '../companion/Companion';
 import { IconChevron, IconClose, IconSound, IconMute } from './Icons';
-import { playVoice, stopVoice, voiceDuration } from '../audio/voice';
+import { playVoice, stopVoice, voiceDuration, voiceBusyOrQueued } from '../audio/voice';
 import { useSettings } from '../game/settings';
 
 const NAMES = { companion: COMPANION_NAME, glitch: 'גליץ׳' };
@@ -30,6 +30,7 @@ export function Bubble() {
   const [face, setFace] = useState(null);
   const el = useRef();
   const [side, setSide] = useState('free'); // 'left' | 'right' | 'free'
+  const skipped = useRef(false); // the team clicked "next": that line may cut in
 
   useEffect(() => {
     companionPortrait().then(setFace);
@@ -42,17 +43,24 @@ export function Bubble() {
     if (!bubble || collapsed || spotlight) return; // paused while the tour is pointing at something
     const line = bubble.lines[bubble.i];
     const last = bubble.i === bubble.lines.length - 1;
-    const t = setTimeout(last ? collapse : next, last ? lineTime(line.text) + 3500 : lineTime(line.text));
+    // never move on while Ping is still saying something (or a clip waits its turn)
+    let t;
+    const go = () => {
+      if (voiceBusyOrQueued()) { t = setTimeout(go, 300); return; }
+      (last ? collapse : next)();
+    };
+    t = setTimeout(go, last ? lineTime(line.text) + 3500 : lineTime(line.text));
     return () => clearTimeout(t);
   }, [bubble, collapsed, collapse, next, spotlight, narration]);
 
   // Ping reads the line that's on screen (one clip at a time; stops when the bubble closes)
   useEffect(() => {
-    if (!bubble || collapsed || spotlight) { stopVoice(); return; }
-    playVoice(bubble.lines[bubble.i].text);
+    if (!bubble || collapsed || spotlight) { stopVoice('bubble'); return; }
+    playVoice(bubble.lines[bubble.i].text, { who: 'bubble', force: skipped.current });
+    skipped.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bubble?.key, bubble?.i, collapsed, spotlight, narration]);
-  useEffect(() => () => stopVoice(), []);
+  useEffect(() => () => stopVoice('bubble'), []);
 
   // follow the companion on screen
   useLayoutEffect(() => {
@@ -151,7 +159,7 @@ export function Bubble() {
           {narration ? <IconSound /> : <IconMute />}
         </button>
         {more ? (
-          <button type="button" className="bubble-next" onClick={next} aria-label="למשפט הבא">
+          <button type="button" className="bubble-next" onClick={() => { skipped.current = true; next(); }} aria-label="למשפט הבא">
             <IconChevron />
           </button>
         ) : (

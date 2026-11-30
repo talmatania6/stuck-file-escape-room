@@ -64,20 +64,50 @@ export function voiceLevel() {
 /** True while a recorded line is playing. */
 export const voicePlaying = () => Boolean(player && !player.paused && !player.ended);
 
-export function playVoice(text) {
-  if (!player) return;
-  stopVoice();
-  if (!narrationOn()) return;
+// Who is speaking right now ('bubble' = Ping's speech bubble, 'card' = the summary card), and
+// the one clip waiting for her to finish. A new clip never cuts her off mid-sentence: it waits.
+let owner = null;
+let pending = null;
+function start(text, who) {
   const key = voiceKey(text);
   if (!manifest[key]) return;
   routeThroughAnalyser();
+  owner = who;
   player.src = `${BASE}${key}.mp3`;
   player.volume = 0.95;
   duckMusic(true);
-  player.play().catch(() => duckMusic(false)); // blocked before the first click – the bubble text is still there
+  player.play().catch(() => { owner = null; duckMusic(false); }); // blocked before the first click – the bubble text is still there
+}
+if (player) {
+  player.addEventListener('ended', () => {
+    owner = null;
+    const p = pending; pending = null;
+    if (p && narrationOn()) setTimeout(() => start(p.text, p.who), 250);
+  });
 }
 
-export function stopVoice() {
+/**
+ * Play one of Ping's lines. If she is still talking, the line waits until she finishes
+ * (force = true cuts in, e.g. when the team clicks "next sentence").
+ */
+export function playVoice(text, { who = 'bubble', force = false } = {}) {
+  if (!player) return;
+  if (!narrationOn()) { stopVoice(); return; }
+  if (!manifest[voiceKey(text)]) { if (force) stopVoice(); return; }
+  if (!force && voicePlaying()) { pending = { text, who }; return; }
+  pending = null;
+  if (!player.paused) player.pause();
+  start(text, who);
+}
+
+/** True while Ping talks or a clip is waiting for its turn. */
+export const voiceBusyOrQueued = () => voicePlaying() || Boolean(pending);
+
+/** Stop Ping. With a name, only stops (and un-queues) that speaker's clip. */
+export function stopVoice(who) {
+  if (pending && (!who || pending.who === who)) pending = null;
+  if (who && owner && owner !== who) return;
+  owner = null;
   if (player && !player.paused) player.pause();
   duckMusic(false);
 }

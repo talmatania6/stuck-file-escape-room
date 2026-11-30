@@ -1,8 +1,8 @@
 // The seven layer videos (public/videos/layerN.mp4): one short explainer per layer, in Ping's voice.
-// They are the summary after a layer is fixed: solved → success card → this video → back to the hall.
+// A "רוצה להיזכר בחומר?" button in each room's top bar opens the video of that layer.
 // The 30-minute clock stops while it plays.
 import { useEffect, useRef } from 'react';
-import { IconClose } from './Icons';
+import { IconClose, IconPlay } from './Icons';
 import { useGame, useUI } from '../game/store';
 import { ROOMS, layerLabel } from '../game/rooms';
 import { getCtx } from '../audio/audio';
@@ -14,12 +14,12 @@ const poster = (n) => `${BASE}videos/layer${n}-poster.jpg`;
 
 /** Wording for the videos (kept here, next to the player). */
 export const LAYER_VIDEO_TEXT = {
-  open: 'לסרטון הסיכום',
-  close: 'חזרה לאולם',
+  button: 'רוצה להיזכר בחומר?',
+  close: 'חזרה לחדר',
   paused: 'השעון עצור בזמן הצפייה',
 };
 
-/** Full-screen player. Esc, the button or the end of the video lead back to the hall. */
+/** Full-screen player. Esc, the button or the end of the video lead back to the room. */
 export function LayerVideo() {
   const n = useUI((s) => s.videoOpen);
   const close = useUI((s) => s.closeVideo);
@@ -60,5 +60,16 @@ export function LayerVideo() {
           onEnded={() => setTimeout(close, 900)} />
       </div>
     </div>
+  );
+}
+
+/** The top-bar button in each room (layers 1–7). */
+export function LayerVideoButton({ n }) {
+  const open = useUI((s) => s.openVideo);
+  return (
+    <button type="button" className="hud-btn lv-btn" onClick={() => open(n)}>
+      <IconPlay />
+      <span>{LAYER_VIDEO_TEXT.button}</span>
+    </button>
   );
 }

@@ -304,7 +304,7 @@ const holoFragment = /* glsl */ `
  * Ping appears as a hologram over a floor projector. Rooms only pass
  * position / facing / onActivate.
  */
-export function Companion({ position, facing = 0, onActivate, label = `${COMPANION_NAME}. לחצו כדי לשמוע אותה שוב` }) {
+export function Companion({ position, facing = 0, onActivate, label = `לשמוע שוב את ${COMPANION_NAME}` }) {
   // ?noping hides her (used when rendering stills for the intro video)
   if (typeof window !== 'undefined' && window.location.search.includes('noping')) return null;
   const [views, setViews] = useState(null);
