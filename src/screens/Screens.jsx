@@ -14,7 +14,7 @@ import { SceneEnvironment } from '../engine/Environment';
 import { HubScene, HUB_STANDPOINTS } from '../hub/HubScene';
 import { HubGuide } from '../ui/HubGuide';
 import { HUD } from '../ui/HUD';
-import { HelpPanel, Journal, SuccessCard } from '../ui/Panels';
+import { HelpPanel, Journal, SuccessCard, VideoOffer } from '../ui/Panels';
 import { Tutorial } from '../ui/Onboarding';
 import { KeyActionPrompt } from '../engine/KeyAction';
 import { JournalTip, RoomTour } from '../ui/Tour';
@@ -51,7 +51,7 @@ export function StartScreen() {
       <div className="start-panel">
         <span className="kicker">חדר בריחה · שבע השכבות של הרשת</span>
         <h1>הקובץ התקוע</h1>
-        <p className="lead">נועה צריכה להגיש עבודה עד חצות. הקובץ נתקע באמצע הדרך, ומישהו בתוך המערכת לא ממש עוזר.</p>
+        <p className="lead">נועה צריכה להגיש עבודה עד חצות. הקובץ נתקע בדרך ליעד, ומישהו בתוך המערכת לא בדיוק ממהר לעזור.</p>
         <div className="start-stats">
           <div className="big-timer" aria-label="30 דקות למשימה">
             <span className="bt-label">הזמן שלכם</span>
@@ -60,14 +60,14 @@ export function StartScreen() {
               <span className="bt-live">30<i>:</i>00</span>
             </span>
           </div>
-          <div className="layers-chip"><b>7</b><span>שכבות לתקן</span></div>
+          <div className="layers-chip"><b>7</b><span>שכבות לתיקון</span></div>
         </div>
         {saved ? (
           <div className="resume">
-            <p className="resume-hi">היי <b>{savedTeam}</b>, רוצים להמשיך מאיפה שעצרתם?</p>
+            <p className="resume-hi">היי <b>{savedTeam}</b>, רוצים להמשיך מהמקום שבו עצרתם?</p>
             <div className="row">
-              <button type="button" className="btn" onClick={() => { wakeAudio(); setScreen(useGame.getState().finishedAt ? 'victory' : resumeScreen.current); }}>להמשיך</button>
-              <button type="button" className="btn ghost" onClick={() => useUI.getState().setResetOpen(true)}>להתחיל מחדש</button>
+              <button type="button" className="btn" onClick={() => { wakeAudio(); setScreen(useGame.getState().finishedAt ? 'victory' : resumeScreen.current); }}>המשך משחק</button>
+              <button type="button" className="btn ghost" onClick={() => useUI.getState().setResetOpen(true)}>משחק חדש</button>
             </div>
           </div>
         ) : (
@@ -77,7 +77,7 @@ export function StartScreen() {
               <input id="team" value={team} onChange={(e) => setTeam(e.target.value)} placeholder="למשל: הנתבים העליזים" maxLength={40} autoComplete="off" />
               <button type="submit" className="btn">הבא</button>
             </div>
-            <p className="fine">קודם סרטון קצר. השעון עוד לא רץ.</p>
+            <p className="fine">נתחיל בסרטון קצר. ספירת הזמן עדיין לא התחילה.</p>
           </form>
         )}
       </div>
@@ -185,6 +185,7 @@ export function RoomScreen() {
       <HelpPanel roomN={n} />
       <Journal roomN={n} />
       <SuccessCard roomN={n} onBack={() => leaveRoom(n)} />
+      <VideoOffer />
     </div>
   );
 }

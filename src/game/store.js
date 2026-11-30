@@ -20,6 +20,7 @@ const fresh = {
   currentRoom: null,
   solved: [], // 1..7, and 8 = the twist
   journal: [], // ids of clues the team has found
+  notes: '', // the team's own free notes in the journal (kept apart from the clues)
   roomState: {}, // small per-room flags worth keeping across reloads
   practice: false, // after the 30 minutes ran out
   hubEvent: null, // { type: 'intro' } | { type: 'solved', n }
@@ -69,6 +70,9 @@ export const useGame = create(
       },
       consumeHubEvent() {
         set({ hubEvent: null });
+      },
+      setNotes(notes) {
+        set({ notes: String(notes).slice(0, 2000) });
       },
       addJournal(id) {
         const { journal } = get();
@@ -150,9 +154,25 @@ export const useGame = create(
 
 export const roomFlag = (s, room, key) => Boolean(s.roomState[room]?.[key]);
 
+/** After a fixed layer: watch its summary video (then the hall), or go straight back to the hall. */
+export function afterSolve(n, watch) {
+  useGame.getState().setRoomFlag(n, 'video');
+  useUI.setState({ videoOffer: null, successOpen: false });
+  if (watch) useUI.getState().openVideo(n);
+  else leaveRoom(n);
+}
+
 /** Leave a room with a short fade: solved rooms celebrate in the hub, others just return. */
 export function leaveRoom(n) {
   const ui = useUI.getState();
+  const g0 = useGame.getState();
+  // a fixed layer ends with its short summary video (once); the video then leads back to the hall
+  if (n <= 7 && g0.solved.includes(n) && !roomFlag(g0, n, 'video')) {
+    // first time out of a fixed room: offer the short summary video (watch or skip)
+    ui.setSuccessOpen(false);
+    useUI.setState({ videoOffer: n });
+    return;
+  }
   ui.setFading(true);
   ui.setSuccessOpen(false);
   setTimeout(() => {
@@ -173,7 +193,7 @@ export function resetGame() {
   useUI.setState({
     hovered: null, standpoint: 'center', lookTarget: null, overlay: null, helpOpen: false, journalOpen: false,
     journalPing: 0, successOpen: false, fading: false, tutorialStep: 0, bubble: null, bubbleCollapsed: false,
-    lastLines: null, hintOpen: false, resetOpen: false, videoOpen: null, spotlight: false, roomHints: {}, hintNew: false,
+    lastLines: null, hintOpen: false, resetOpen: false, videoOpen: null, videoOffer: null, spotlight: false, roomHints: {}, hintNew: false,
   });
   useGame.getState().newGame();
 }
@@ -185,6 +205,7 @@ export function findClue(id, line) {
   g.addJournal(id);
   if (isNew) {
     useUI.getState().pingJournal();
+    useUI.getState().noteClue(id);
     if (line) useUI.getState().say('companion', line);
   }
   return isNew;
@@ -226,6 +247,15 @@ export const useUI = create((set, get) => ({
   setJournalOpen: (journalOpen) => set({ journalOpen }),
   journalPing: 0,
   pingJournal: () => set({ journalPing: Date.now() }),
+  /** The clue just added to the journal – shown for a moment as "נוסף ליומן המשימה". */
+  clueNote: null,
+  noteClue: (id) => {
+    const prev = get().clueNote;
+    const now = Date.now();
+    // two clues found by one click (room 3's status board) share one note
+    const ids = prev && now - prev.key < 800 ? [...prev.ids, id] : [id];
+    set({ clueNote: { ids, key: now } });
+  },
   successOpen: false,
   setSuccessOpen: (successOpen) => set({ successOpen }),
   fading: false,
@@ -250,11 +280,19 @@ export const useUI = create((set, get) => ({
   setAdminOpen: (adminOpen) => set({ adminOpen }),
   /** The layer video being watched (room number), or null. */
   videoOpen: null,
+  /** A fixed room asking whether to watch its summary video (room number), or null. */
+  videoOffer: null,
   openVideo: (videoOpen) => set({ videoOpen }),
-  closeVideo: () => set({ videoOpen: null }),
+  closeVideo: () => {
+    const n = get().videoOpen;
+    set({ videoOpen: null });
+    // the videos are the summary after a solved layer: when it ends (or is skipped), back to the hall
+    if (n) leaveRoom(n);
+  },
 
   /* Speech bubbles: a short queue of lines, advanced by the player. */
   bubble: null, // { lines: [{ who, text }], i, key }
+  voiceBusy: false, // a recorded line is playing right now
   bubbleCollapsed: false,
   lastLines: null,
   speak(lines, { replace = true } = {}) {
@@ -274,6 +312,16 @@ export const useUI = create((set, get) => ({
       if (!list.length) return;
     }
     const cur = get().bubble;
+    // Ping is in the middle of a sentence: the new line waits its turn instead of cutting her off
+    // (only the newest waiting line is kept, so she never falls far behind the game)
+    if (replace && cur && !get().bubbleCollapsed && get().voiceBusy) {
+      const said = cur.lines.slice(0, cur.i + 1);
+      const fresh = list.filter((l) => !said.some((s) => s.text === l.text));
+      if (!fresh.length) return;
+      const lines = [...said, ...fresh];
+      set({ bubble: { ...cur, lines }, bubbleCollapsed: false, lastLines: lines });
+      return;
+    }
     if (!replace && cur) {
       set({ bubble: { ...cur, lines: [...cur.lines, ...list] }, bubbleCollapsed: false, lastLines: [...cur.lines, ...list] });
       return;

@@ -206,7 +206,7 @@ export function sign({ w = 512, h = 256, bg = '#1b232b', border, lines = [], pad
     g.textBaseline = 'top';
     const x = a === 'center' ? w / 2 : l.dir === 'ltr' ? pad : w - pad;
     y += l.gap || 0;
-    g.fillText(l.text, x, y);
+    g.fillText(l.text, x, y, w - pad * 2); // never wider than the sign
     y += size * 1.35;
   }
   if (aged) {

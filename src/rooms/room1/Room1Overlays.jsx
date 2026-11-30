@@ -23,7 +23,7 @@ function SignalStrip() {
   return (
     <div className="signal-strip">
       <button type="button" className="btn ghost small" onClick={play}>השמעה חוזרת</button>
-      <div className="bars" aria-label="ייצוג חזותי של האות: פס קצר וארוך לפי משך הצפצוף">
+      <div className="bars" aria-label="ייצוג חזותי של האות: פסים קצרים וארוכים בהתאם למשך הצפצופים">
         {CODE.split('').map((b, i) => (
           <span key={i} className={`bar ${i === active ? 'on' : ''}`} style={{ width: `${(b === '1' ? BEEP.long : BEEP.short) * 120}px` }} />
         ))}
@@ -46,7 +46,7 @@ function KeypadOverlay() {
     e.preventDefault();
     if (value.length < 8) {
       sfx.buzz();
-      setMsg({ kind: 'error', text: `צריך 8 ספרות. כרגע יש ${value.length}.` });
+      setMsg({ kind: 'error', text: `הקוד צריך לכלול 8 ספרות. כרגע הוזנו ${value.length}.` });
       return;
     }
     if (value === CODE) {
@@ -60,7 +60,7 @@ function KeypadOverlay() {
       sfx.buzz();
       setShake(true);
       setTimeout(() => setShake(false), 450);
-      setMsg({ kind: 'error', text: 'לא בדיוק. תבדקו שוב את הסדר.' });
+      setMsg({ kind: 'error', text: 'לא בדיוק. בדקו שוב את סדר הספרות.' });
       say('companion', R.lines.wrong);
     }
   };
@@ -68,7 +68,7 @@ function KeypadOverlay() {
   return (
     <Device title="לוח הקוד" subtitle="8 ספרות · רק 0 ו-1" tone="amber" clues={['r1-briefing']}>
       <form className={`code-form ${shake ? 'shake' : ''}`} onSubmit={submit}>
-        <label htmlFor="code-input" className="sr-only">הקוד: 8 ספרות של 0 ו-1</label>
+        <label htmlFor="code-input" className="sr-only">הקוד מורכב מ-8 ספרות, 0 ו-1 בלבד</label>
         <input
           id="code-input"
           ref={input}
@@ -76,7 +76,6 @@ function KeypadOverlay() {
           dir="ltr"
           inputMode="numeric"
           autoComplete="off"
-          maxLength={8}
           value={value}
           placeholder="________"
           onChange={(e) => {

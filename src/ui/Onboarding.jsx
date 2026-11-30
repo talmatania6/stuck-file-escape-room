@@ -22,9 +22,9 @@ export function Tutorial() {
   }, [done, finish]);
   if (done || busy) return null;
   const content = [
-    { icon: <IconMouse />, text: useSettings.getState().controlMode === 'mouse' ? 'לחצו על המסך והזיזו את העכבר כדי להסתובב. נסו להסתכל גם אחורה.' : 'גררו את המסך כדי להסתובב. נסו להסתכל גם אחורה.' },
-    { icon: <IconHand />, text: 'יופי. עכשיו לחצו על חפץ שמקבל הילה, למשל המכשיר על שולחן העבודה.' },
-    { icon: <IconSearch />, text: 'ככה תוכלו להסתובב בחדר. חלק מהחפצים נפתחים, שווה לבדוק ארונות ומגירות.' },
+    { icon: <IconMouse />, text: useSettings.getState().controlMode === 'mouse' ? 'לחצו על המסך והזיזו את העכבר כדי להסתובב. נסו להביט גם לאחור.' : 'גררו את המסך כדי להסתובב. נסו להביט גם לאחור.' },
+    { icon: <IconHand />, text: 'יופי. עכשיו לחצו על חפץ שמוקף בהילה, למשל המכשיר שעל שולחן העבודה.' },
+    { icon: <IconSearch />, text: 'ככה תוכלו להסתכל סביבכם בחדר. חלק מהחפצים ניתנים לפתיחה, אז כדאי לבדוק גם ארונות ומגירות.' },
   ][Math.min(step, 2)];
   return (
     <div className={`coach ${step >= 2 ? 'done' : ''}`} role="status">

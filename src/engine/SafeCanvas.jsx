@@ -62,7 +62,7 @@ function AutoQuality() {
       // say it once per visit, and only in the hall or a room (never over the intro film or the opening screen)
       if (!toldQuality && ['hub', 'room'].includes(useGame.getState().screen)) {
         toldQuality = true;
-        useUI.getState().toast('הגרפיקה הותאמה למחשב הזה כדי שהמשחק ירוץ חלק. אפשר לשנות את זה בהגדרות.');
+        useUI.getState().toast('הגרפיקה הותאמה למחשב שלכם כדי שהמשחק יעבוד בצורה חלקה. אפשר לשנות את זה בהגדרות.');
       }
     }
   });
@@ -153,7 +153,7 @@ export function SafeCanvas({ label = 'scene', children, onCreated, ...props }) {
       )}
       {status === 'failed' && (
         <div className="scene-failed" role="alert">
-          <h2>התצוגה התקשתה להיטען</h2>
+          <h2>לא הצלחנו לטעון את התצוגה</h2>
           <p>ההתקדמות שלכם שמורה. אפשר לנסות שוב, או לחזור לאולם ולהמשיך משם.</p>
           <div className="row">
             <button type="button" className="btn" onClick={() => { failures.current = []; setStatus('ok'); setGen((g) => g + 1); }}>לנסות שוב</button>

@@ -22,11 +22,11 @@ export const standpoints = {
 
 // The correct order.
 const LINES = [
-  { id: 'open', who: 'המחשב של נועה', text: 'מבקש לפתוח סשן העלאה לשרת המכללה.' },
+  { id: 'open', who: 'המחשב של נועה', text: 'מבקש לפתוח סשן להעלאת הקובץ לשרת המכללה.' },
   { id: 'ack', who: 'השרת', text: 'הסשן פתוח. מספר סשן: 4471.' },
   { id: 'p1', who: 'המחשב של נועה', text: 'חלק 1 מתוך 3 נשלח. נשמרה נקודת ביקורת.' },
-  { id: 'cut', who: 'המרכזייה', text: '⚡ הקו נפל באמצע חלק 2.' },
-  { id: 'resume', who: 'המחשב של נועה', text: 'חוזר לסשן 4471, ממשיך מנקודת הביקורת, מחלק 2.' },
+  { id: 'cut', who: 'המרכזייה', text: '⚡ החיבור התנתק באמצע העברת חלק 2.' },
+  { id: 'resume', who: 'המחשב של נועה', text: 'מחדש את סשן 4471 וממשיך מנקודת הביקורת, מחלק 2.' },
   { id: 'close', who: 'השרת', text: 'חלקים 2 ו-3 התקבלו. סוגרים את הסשן.' },
 ];
 const SHUFFLED = ['resume', 'close', 'open', 'cut', 'p1', 'ack'];
@@ -84,11 +84,12 @@ function Switchboard({ solved }) {
 
 export function Scene() {
   const solved = useGame((s) => s.solved.includes(5));
+  const logRead = useGame((s) => s.journal.includes('r5-log'));
   const open = useUI((s) => s.openOverlay);
   const say = useUI((s) => s.say);
   const replay = useUI((s) => s.replayBubble);
   const desk = useMemo(() => wood([1, 1]), []);
-  const book = useMemo(() => sign({ w: 512, h: 360, bg: '#efe6d2', pad: 26, lines: [{ text: 'יומן המרכזייה', size: 52, color: '#3b2c24', font: 'Rubik' }, { text: 'פתיחה ← ביקורת ← חידוש ← סגירה', size: 34, color: '#3b2c24', gap: 16 }, { text: '~~~~~~~~~~~~', size: 30, color: '#9b8a70' }] }), []);
+  const book = useMemo(() => sign({ w: 512, h: 360, bg: '#efe6d2', pad: 26, lines: [{ text: 'יומן המרכזייה', size: 52, color: '#3b2c24', font: 'Rubik' }, { text: 'פתיחה ← נקודת ביקורת ← חידוש ← סגירה', size: 34, color: '#3b2c24', gap: 16 }, { text: '~~~~~~~~~~~~', size: 30, color: '#9b8a70' }] }), []);
   return (
     <>
       <color attach="background" args={['#0f0b0a']} />
@@ -107,7 +108,7 @@ export function Scene() {
           <pointLight position={[0, 2.6, 0]} color="#ffc98a" intensity={7} distance={7} decay={1.5} />
         </group>
       ))}
-      <Interactable label="לוח החיבורים: לשחזר את הסשן" standpoint="board" onActivate={() => (solved ? say('companion', 'הסשן כבר שוחזר.') : open('order'))}>
+      <Interactable label={solved ? 'לוח החיבורים. הסשן כבר שוחזר' : 'לוח החיבורים. כאן מסדרים את ההודעות'} standpoint="board" onActivate={() => (solved ? say('companion', 'הסשן כבר שוחזר.') : open('order'))}>
         <Switchboard solved={solved} />
       </Interactable>
       {/* operator desk with the logbook */}
@@ -123,7 +124,7 @@ export function Scene() {
           <torusGeometry args={[0.09, 0.012, 8, 20, Math.PI]} />
           <meshStandardMaterial color="#2b2b2b" />
         </mesh>
-        <Interactable label="יומן המרכזייה: לקרוא" standpoint="desk" onActivate={() => findClue('r5-log', R.lines.log)}>
+        <Interactable label={logRead ? 'כבר קראתם את יומן המרכזייה. הוא שמור ביומן המשימה' : 'יומן המרכזייה. לחצו כדי לקרוא'} standpoint="desk" onActivate={() => findClue('r5-log', R.lines.log)}>
           <Box p={[-0.05, 0.775, 0.05]} s={[0.36, 0.03, 0.5]} c="#6b2f2a" r={0.7} />
           <Pl p={[-0.05, 0.792, 0.05]} rot={[-Math.PI / 2, 0, Math.PI / 2]} s={[0.46, 0.32]} map={book} r={0.8} />
         </Interactable>
@@ -139,6 +140,9 @@ export function Scene() {
   );
 }
 
+// who is speaking decides the side of the "chat": Noa's computer on the right, the server on the left
+const SIDE = { 'המחשב של נועה': 'me', 'השרת': 'them', 'המרכזייה': 'sys' };
+
 function OrderOverlay() {
   const close = useUI((s) => s.closeOverlay);
   const say = useUI((s) => s.say);
@@ -146,9 +150,10 @@ function OrderOverlay() {
   const [msg, setMsg] = useState(null);
   const [dragId, setDragId] = useState(null);
   const [result, setResult] = useState(null);
+  const orderRef = useRef(order);
+  orderRef.current = order;
   const move = (from, to) => {
-    if (to < 0 || to >= order.length) return;
-    sfx.drop();
+    if (to < 0 || to >= orderRef.current.length || from === to) return;
     setResult(null);
     setMsg(null);
     setOrder((o) => {
@@ -158,12 +163,37 @@ function OrderOverlay() {
       return n;
     });
   };
+  // drag with the mouse or a finger: the message follows the pointer from slot to slot
+  const startDrag = (e, id) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest('button')) return;
+    e.preventDefault();
+    setDragId(id);
+    sfx.pick();
+    const onMove = (ev) => {
+      const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.order-item');
+      if (!el) return;
+      const to = Number(el.dataset.index);
+      const from = orderRef.current.indexOf(id);
+      if (!Number.isNaN(to) && to !== from) move(from, to);
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      setDragId(null);
+      sfx.drop();
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
   const check = () => {
     const res = order.map((id, i) => id === LINES[i].id);
     setResult(res);
     if (res.every(Boolean)) {
       sfx.success();
-      setMsg({ kind: 'ok', text: 'הסשן שוחזר, מהפתיחה, דרך הנפילה והחידוש, ועד הסגירה.' });
+      setMsg({ kind: 'ok', text: 'הסשן שוחזר בהצלחה, מהפתיחה ועד הסגירה, כולל הניתוק והחידוש.' });
       setTimeout(() => {
         close();
         useGame.getState().solveRoom(5);
@@ -171,24 +201,22 @@ function OrderOverlay() {
       }, 1300);
     } else {
       sfx.buzz();
-      setMsg({ kind: 'error', text: 'לא בדיוק. תבדקו שוב את הסדר.' });
+      setMsg({ kind: 'error', text: `${res.filter(Boolean).length} מתוך 6 הודעות נמצאות במקום הנכון. השאירו את הירוקות במקומן והזיזו את האדומות.` });
       say('companion', R.lines.wrong);
     }
   };
   return (
-    <Device title="לוח החיבורים" subtitle="גררו לסדר שבו הדברים קרו. אפשר גם עם החיצים" wide tone="copper" clues={['r5-log']}>
-      <ol className="order-list">
+    <Device title="לוח החיבורים" subtitle="ההודעות בין המחשב של נועה לשרת התערבבו. גררו אותן לפי סדר התרחשותן, מהראשונה למעלה ועד האחרונה למטה." wide tone="copper" clues={['r5-log']}>
+      <div className="chat-legend" aria-hidden="true"><span className="me">המחשב של נועה</span><span className="sys">המרכזייה</span><span className="them">השרת</span></div>
+      <ol className="order-list chat">
         {order.map((id, i) => {
           const line = LINES.find((l) => l.id === id);
           return (
             <li
               key={id}
-              className={`order-item ${dragId === id ? 'dragging' : ''} ${result ? (result[i] ? 'ok' : 'bad') : ''}`}
-              draggable
-              onDragStart={(e) => { setDragId(id); e.dataTransfer.setData('text/plain', String(i)); sfx.pick(); }}
-              onDragEnd={() => setDragId(null)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => { e.preventDefault(); move(Number(e.dataTransfer.getData('text/plain')), i); setDragId(null); }}
+              data-index={i}
+              className={`order-item side-${SIDE[line.who] || 'sys'} ${dragId === id ? 'dragging' : ''} ${result ? (result[i] ? 'ok' : 'bad') : ''}`}
+              onPointerDown={(e) => startDrag(e, id)}
             >
               <span className="order-num">{i + 1}</span>
               <span className="order-text">
@@ -196,8 +224,8 @@ function OrderOverlay() {
                 {line.text}
               </span>
               <span className="order-moves">
-                <button type="button" aria-label="להזיז למעלה" disabled={i === 0} onClick={() => move(i, i - 1)}>▲</button>
-                <button type="button" aria-label="להזיז למטה" disabled={i === order.length - 1} onClick={() => move(i, i + 1)}>▼</button>
+                <button type="button" aria-label="הזזה למעלה" disabled={i === 0} onClick={() => move(i, i - 1)}>▲</button>
+                <button type="button" aria-label="הזזה למטה" disabled={i === order.length - 1} onClick={() => move(i, i + 1)}>▼</button>
               </span>
             </li>
           );

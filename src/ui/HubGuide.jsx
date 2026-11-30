@@ -20,10 +20,10 @@ export function HubGuide() {
   }, []);
   if (done || busy || settings || !show) return null;
   return (
-    <aside className="hub-guide" role="note" aria-label="איך זזים במשחק">
+    <aside className="hub-guide" role="note" aria-label="איך מתמצאים במשחק">
       <div className="hg-item">
         <span className="hg-keys"><span className="hg-icon"><IconMouse /></span></span>
-        <span className="hg-text"><b>מסתכלים</b>{mode === 'mouse' ? 'קליק על המסך ואז העכבר · Esc משחרר' : 'גוררים את המסך'}</span>
+        <span className="hg-text"><b>מסתכלים</b>{mode === 'mouse' ? 'לחצו על המסך והזיזו את העכבר · Esc משחרר את הסמן' : 'גוררים את המסך'}</span>
       </div>
       <div className="hg-item">
         <span className="hg-keys" dir="ltr"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
@@ -35,7 +35,7 @@ export function HubGuide() {
       </div>
       <div className="hg-item">
         <span className="hg-keys"><span className="hg-icon"><IconCompass /></span></span>
-        <span className="hg-text"><b>לא מוצאים?</b>״לדלת הפעילה״ למעלה</span>
+        <span className="hg-text"><b>איתור הדלת</b>לחצו על ״לדלת הפעילה״ למעלה</span>
       </div>
       <button type="button" className="btn ghost hg-ok" onClick={finish}>הבנתי</button>
     </aside>

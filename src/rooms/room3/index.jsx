@@ -19,7 +19,7 @@ export const standpoints = {
   center: { label: 'מרכז החדר', pos: [0, 1.6, 2.0], look: [0, 1.6, -3.5] },
   desk: { label: 'עמדת הניתוב', pos: [0, 1.55, 0.2], look: [0, 1.2, -1.6] },
   rack: { label: 'ארון הנתבים', pos: [-1.3, 1.6, 0.6], look: [-3.5, 1.5, 0.6] },
-  board: { label: 'לוח הסטטוס', pos: [1.3, 1.6, 0.4], look: [3.5, 1.7, 0.4] },
+  board: { label: 'לוח הסטטוס', pos: [1.3, 1.6, 1.4], look: [3.5, 1.7, 1.4] },
 };
 
 /* Network graph shared by the wall map and the routing screen */
@@ -89,6 +89,7 @@ function mapTexture(solved) {
 
 export function Scene() {
   const solved = useGame((s) => s.solved.includes(3));
+  const statusRead = useGame((s) => s.journal.includes('r3-status'));
   const open = useUI((s) => s.openOverlay);
   const say = useUI((s) => s.say);
   const replay = useUI((s) => s.replayBubble);
@@ -111,7 +112,7 @@ export function Scene() {
         <Pl p={[0, 0, 0.045]} s={[4.0, 2.05]} map={map} basic />
       </group>
       {/* routing desk */}
-      <Interactable label="עמדת הניתוב: לבחור מסלול" standpoint="desk" onActivate={() => (solved ? say('companion', 'המסלול כבר נבחר.') : open('route'))}>
+      <Interactable label={solved ? 'עמדת הניתוב. המסלול כבר נבחר' : 'עמדת הניתוב. כאן בוחרים מסלול'} standpoint="desk" onActivate={() => (solved ? say('companion', 'המסלול כבר נבחר.') : open('route'))}>
         <group position={[0, 0, -1.55]}>
           <Box p={[0, 0.74, 0]} s={[2.2, 0.06, 0.8]} map={desk} r={0.5} />
           <Box p={[-1.0, 0.37, 0]} s={[0.08, 0.74, 0.7]} c="#2a302d" m={0.6} r={0.4} />
@@ -132,7 +133,7 @@ export function Scene() {
         </group>
       </Interactable>
       {/* router rack */}
-      <Interactable label="ארון הנתבים" standpoint="rack" onActivate={() => say('companion', R.lines.rack)}>
+      <Interactable label="ארון הנתבים. לחצו כדי לבחון אותו" standpoint="rack" onActivate={() => say('companion', R.lines.rack)}>
         <group position={[-3.15, 0, 0.6]}>
           <Box p={[0, 1.1, 0]} s={[0.7, 2.2, 0.9]} c="#1d2321" m={0.6} r={0.4} />
           {['R1', 'R2', 'R3', 'R4', 'R5', 'R6'].map((id, i) => (
@@ -145,17 +146,19 @@ export function Scene() {
         </group>
       </Interactable>
       {/* status board */}
-      <Interactable label="לוח סטטוס הנתבים: לקרוא" standpoint="board" onActivate={() => { findClue('r3-status', R.lines.status); findClue('r3-server'); }}>
-        <group position={[3.42, 1.75, 0.4]} rotation={[0, -Math.PI / 2, 0]}>
+      <Interactable label={statusRead ? 'כבר בדקתם את לוח הסטטוס. המידע שמור ביומן' : 'לוח הסטטוס של הנתבים. לחצו כדי לקרוא'} standpoint="board" onActivate={() => { findClue('r3-status', R.lines.status); findClue('r3-server'); }}>
+        {/* between the wall pilasters (z 0.3 and 2.5), so nothing stands in front of it */}
+        <group position={[3.42, 1.75, 1.4]} rotation={[0, -Math.PI / 2, 0]}>
           <Box s={[1.7, 1.25, 0.06]} c="#121615" m={0.5} r={0.4} />
           <Sign p={[0, 0, 0.032]} s={[1.6, 1.15]} lit w={900} h={650} bg="#0c1813" pad={40}
             lines={[
-              { text: 'סטטוס נתבים', size: 64, color: '#DDE8EF', font: 'Rubik' },
-              { text: 'R1 · תקין', size: 46, color: '#65CDAA', gap: 10 },
-              { text: 'R2 · תקין', size: 46, color: '#65CDAA' },
-              { text: 'R3 · תקלה: לא מעביר מנות', size: 46, color: '#EF6D73' },
-              { text: 'R4 · תקין', size: 46, color: '#65CDAA' },
-              { text: 'R5 · תקין      R6 · תקין', size: 46, color: '#65CDAA' },
+              { text: 'סטטוס נתבים', size: 60, color: '#DDE8EF', font: 'Rubik' },
+              { text: 'R1 · תקין', size: 44, color: '#65CDAA', gap: 8 },
+              { text: 'R2 · תקין', size: 44, color: '#65CDAA' },
+              { text: 'R3 · תקול: לא מעביר תעבורה', size: 44, color: '#EF6D73' },
+              { text: 'R4 · תקין', size: 44, color: '#65CDAA' },
+              { text: 'R5 · תקין', size: 44, color: '#65CDAA' },
+              { text: 'R6 · תקין', size: 44, color: '#65CDAA' },
             ]} />
         </group>
       </Interactable>
@@ -163,7 +166,7 @@ export function Scene() {
       {[-0.4, 0, 0.4].map((x, i) => (
         <Cyl key={i} p={[x, 3.3, 0]} a={[0.02, 0.02, 7, 6]} rot={[Math.PI / 2, 0, 0]} c={['#2f5d4a', '#2b2b2b', '#5d4a2f'][i]} r={0.6} />
       ))}
-      <ExitDoor d={D} open={solved} accent="#5fae8e" onActivate={() => (solved ? leaveRoom(3) : say('companion', 'הדלת תיפתח כשהמנה תצא לדרך.'))} />
+      <ExitDoor d={D} open={solved} accent="#5fae8e" onActivate={() => (solved ? leaveRoom(3) : say('companion', 'הדלת תיפתח כשהקובץ ייצא לדרך.'))} />
       <Companion position={[2.4, 0, -0.9]} facing={-0.5} onActivate={replay} />
     </>
   );
@@ -180,12 +183,12 @@ function RouteOverlay() {
   const send = () => {
     const r = ROUTES.find((x) => x.id === pick);
     if (!r) {
-      setMsg({ kind: 'error', text: 'קודם בוחרים מסלול על המפה.' });
+      setMsg({ kind: 'error', text: 'תחילה בחרו מסלול על המפה.' });
       return;
     }
     if (r.ok) {
       sfx.success();
-      setMsg({ kind: 'ok', text: 'המסלול עובד. המנה יוצאת לדרך.' });
+      setMsg({ kind: 'ok', text: 'המסלול עובד. הקובץ יוצא לדרך.' });
       setTimeout(() => {
         close();
         useGame.getState().solveRoom(3);
@@ -203,8 +206,8 @@ function RouteOverlay() {
   const shown = hover || pick;
   return (
     <Device title="עמדת הניתוב" subtitle="יעד: שרת המכללה · 82.80.14.7" wide tone="green">
-      <p className="criterion">בוחרים את המסלול <b>הקצר ביותר</b> (הכי מעט נתבים) שעובר <b>רק</b> דרך נתבים תקינים.</p>
-      <svg className="netmap" viewBox="0 0 760 480" role="img" aria-label="מפת הרשת: מהבית דרך נתבים אל שרת המכללה">
+      <p className="criterion">בחרו את המסלול <b>הקצר ביותר</b> (הכי מעט נתבים) שעובר <b>רק</b> דרך נתבים תקינים.</p>
+      <svg className="netmap" viewBox="0 0 760 480" role="img" aria-label="מפת הרשת: מהבית דרך הנתבים ועד לשרת המכללה">
         {LINKS.map(([a, b]) => (
           <line key={a + b} x1={NODES[a].x} y1={NODES[a].y} x2={NODES[b].x} y2={NODES[b].y} className="link" />
         ))}
@@ -229,7 +232,7 @@ function RouteOverlay() {
           );
         })}
       </svg>
-      {!known && <Feedback kind="info">איזה נתב תקין? זה כתוב על לוח הסטטוס בחדר.</Feedback>}
+      {!known && <Feedback kind="info">בלוח הסטטוס בחדר תוכלו לבדוק אילו נתבים תקינים.</Feedback>}
       <div className="route-list" role="radiogroup" aria-label="מסלולים">
         {ROUTES.map((r) => (
           <button key={r.id} type="button" role="radio" aria-checked={pick === r.id} className={`route-btn ${pick === r.id ? 'on' : ''}`}
@@ -242,8 +245,8 @@ function RouteOverlay() {
         ))}
       </div>
       <div className="device-actions">
-        <button type="button" className="btn" onClick={send}>שליחה במסלול</button>
-        <span className="muted small">מסלול שגוי מוריד דקה</span>
+        <button type="button" className="btn" onClick={send}>שליחה במסלול הנבחר</button>
+        <span className="muted small">בחירה במסלול שגוי תעלה לכם בדקה</span>
         {msg && <Feedback kind={msg.kind}>{msg.text}</Feedback>}
       </div>
     </Device>

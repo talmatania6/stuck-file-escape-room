@@ -62,7 +62,7 @@ export class Scope {
       g.textAlign = 'center';
       g.fillStyle = '#FFB547';
       g.font = '700 26px Heebo, sans-serif';
-      g.fillText('לחצו על הכפתור להשמעת האות', W / 2, 150);
+      g.fillText('לחצו על הכפתור כדי לשמוע את האות', W / 2, 150);
     } else {
       const sx = (t) => x0 + (t / this.total) * (x1 - x0);
       g.save();

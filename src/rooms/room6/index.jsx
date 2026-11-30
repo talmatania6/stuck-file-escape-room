@@ -26,6 +26,7 @@ export const standpoints = {
 
 function Desk() {
   const [open, setOpen] = useState(() => roomFlag(useGame.getState(), 6, 'drawer'));
+  const keyTaken = useGame((s) => s.journal.includes('r6-key'));
   const drawer = useRef();
   const top = useMemo(() => wood([1, 1]), []);
   const card = useMemo(() => sign({ w: 512, h: 320, bg: '#efe8f5', border: '#6d5a80', pad: 22, lines: [{ text: 'מפתח', size: 44, color: '#2a1f35', font: 'Rubik' }, { text: '▲=ש  ●=ל  ■=ח', size: 38, color: '#2a1f35', gap: 6 }, { text: '○=ק  ◆=ו  ✚=ב', size: 38, color: '#2a1f35' }, { text: '◇=ץ  △=נ  □=ת', size: 38, color: '#2a1f35' }] }), []);
@@ -38,7 +39,7 @@ function Desk() {
       <Box p={[0, 0.4, -0.55]} s={[0.8, 0.7, 0.55]} c="#2e2433" r={0.7} />
       <Box p={[0, 0.4, 0.75]} s={[0.8, 0.7, 0.05]} c="#2e2433" r={0.7} />
       {/* the drawer that hides the key */}
-      <Interactable label={open ? 'מגירה: לקחת את המפתח' : 'מגירה: לפתוח'} standpoint="desk"
+      <Interactable label={!open ? 'מגירה סגורה. לחצו כדי לפתוח' : keyTaken ? 'המגירה פתוחה. המפתח כבר שמור ביומן' : 'יש מפתח במגירה. לחצו כדי לקחת אותו'} standpoint="desk"
         onActivate={() => {
           if (!open) {
             setOpen(true);
@@ -83,7 +84,7 @@ export function Scene() {
       <LightPanel p={[0, 3.38, -1.6]} s={[2.2, 0.04, 0.3]} color="#fbefff" light={6} />
       <LightPanel p={[0, 3.38, 1.0]} s={[1.2, 0.04, 0.6]} color="#fff3e6" light={6} />
       {/* glass message board */}
-      <Interactable label="לוח ההודעות" standpoint="board" onActivate={() => say('companion', JOURNAL['r6-key'] && useGame.getState().journal.includes('r6-key') ? 'יש לנו מפתח. מכונת הפענוח ליד הקיר.' : R.lines.noKey)}>
+      <Interactable label="לוח ההודעות. לחצו כדי לקרוא את ההודעה" standpoint="board" onActivate={() => say('companion', JOURNAL['r6-key'] && useGame.getState().journal.includes('r6-key') ? 'עכשיו יש לנו את מפתח הפענוח. המכונה נמצאת ליד הקיר.' : R.lines.noKey)}>
         <group position={[0, 1.85, -3.35]}>
           <Box s={[3.2, 1.6, 0.04]} c="#a9c6d6" m={0.1} r={0.05} transparent opacity={0.35} />
           <Box p={[0, 0, -0.06]} s={[3.3, 1.7, 0.03]} c="#1c1823" r={0.8} />
@@ -94,7 +95,7 @@ export function Scene() {
       </Interactable>
       <Desk />
       {/* the decoding machine */}
-      <Interactable label="מכונת הפענוח: להקליד" standpoint="machine" onActivate={() => (solved ? say('companion', 'כבר פוענח.') : open('decode'))}>
+      <Interactable label={solved ? 'מכונת הפענוח. ההודעה כבר פוענחה' : 'מכונת הפענוח. כאן מקלידים את ההודעה המפוענחת'} standpoint="machine" onActivate={() => (solved ? say('companion', 'כבר פוענח.') : open('decode'))}>
         <group position={[2.85, 0, 0.4]}>
           <Box p={[0, 0.72, 0]} s={[0.9, 0.05, 1.4]} map={top} r={0.5} />
           {[-0.6, 0.6].map((z) => <Box key={z} p={[0, 0.36, z]} s={[0.8, 0.72, 0.05]} c="#2e2433" r={0.7} />)}
@@ -135,7 +136,7 @@ function DecodeOverlay() {
   const submit = (e) => {
     e.preventDefault();
     if (!normalize(value)) {
-      setMsg({ kind: 'error', text: 'עוד לא הקלדתם כלום.' });
+      setMsg({ kind: 'error', text: 'עדיין לא הקלדתם הודעה.' });
       return;
     }
     if (!hasKey) {
@@ -156,7 +157,7 @@ function DecodeOverlay() {
     }
   };
   return (
-    <Device title="מכונת הפענוח" subtitle="מקלידים את ההודעה בעברית" tone="violet">
+    <Device title="מכונת הפענוח" subtitle="הקלידו את ההודעה בעברית" tone="violet">
       <div className="cipher" aria-label={`ההודעה המוצפנת: ${MESSAGE}`}>{MESSAGE}</div>
       {hasKey ? (
         <div className="cipher-key" aria-label="מפתח הפענוח">

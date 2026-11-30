@@ -4,7 +4,7 @@
 import { voiceKey } from './voiceKey';
 import { duckMusic, getCtx } from './audio';
 import { useSettings } from '../game/settings';
-import { useGame } from '../game/store';
+import { useGame, useUI } from '../game/store';
 import { logWarn } from '../game/log';
 
 const BASE = `${import.meta.env.BASE_URL}voice/`;
@@ -17,8 +17,11 @@ fetch(`${BASE}index.json`)
 const player = typeof Audio !== 'undefined' ? new Audio() : null;
 if (player) {
   player.preload = 'auto';
-  player.addEventListener('ended', () => duckMusic(false));
-  player.addEventListener('pause', () => duckMusic(false));
+  // the store reads this so a new line waits instead of cutting Ping off mid-sentence
+  const busy = (v) => { if (useUI.getState().voiceBusy !== v) useUI.setState({ voiceBusy: v }); };
+  player.addEventListener('playing', () => busy(true));
+  player.addEventListener('ended', () => { duckMusic(false); busy(false); });
+  player.addEventListener('pause', () => { duckMusic(false); busy(false); });
 }
 
 export const narrationOn = () => useSettings.getState().narration !== false && !useGame.getState().muted;

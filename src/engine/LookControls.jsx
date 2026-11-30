@@ -196,7 +196,7 @@ export function LookControls({ standpoints, initial = 'center', bounds = { half:
       if (document.pointerLockElement === el) document.exitPointerLock();
     };
     const unsubUI = useUI.subscribe((u) => {
-      if (u.overlay || u.helpOpen || u.journalOpen || u.successOpen || u.fading || u.videoOpen) release();
+      if (u.overlay || u.helpOpen || u.journalOpen || u.successOpen || u.fading || u.videoOpen || u.videoOffer) release();
     });
     const unsubP = usePointer.subscribe((p) => p.settingsOpen && release());
     const unsubS = useSettings.subscribe((st) => st.controlMode !== 'mouse' && release());

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useGame, useUI, formatTime, remainingMs, elapsedMs } from '../game/store';
+import { useGame, useUI, formatTime, remainingMs, elapsedMs, afterSolve } from '../game/store';
 import { COMPANION_NAME, GENERIC_HELP, GLITCH_NO_MORE, JOURNAL, ROOMS, roomByNumber, layerLabel } from '../game/rooms';
 import { sfx } from '../audio/audio';
 import { playVoice, stopVoice } from '../audio/voice';
@@ -7,6 +7,7 @@ import { companionPortrait } from '../companion/companionSheet';
 import { IconBulb, IconClose, IconFile } from './Icons';
 import { usePointer } from '../game/settings';
 import { logWarn } from '../game/log';
+import { NotesField } from './Device';
 
 /* ------------------------------------------------------------------ */
 /* "נתקענו?" – free clarifications from the companion + paid Glitch hints */
@@ -46,7 +47,7 @@ export function HelpPanel({ roomN }) {
     const t = q.trim();
     if (!t) return;
     const reply = inHub
-      ? 'מסתכלים על הדלת המוארת ולוחצים Enter (או קליק עליה). הכפתור ״לדלת הפעילה״ למעלה מסובב אתכם אליה.'
+      ? 'הביטו לכיוון הדלת המוארת ולחצו על Enter או ישירות על הדלת. לחיצה על ״לדלת הפעילה״ בחלק העליון של המסך תפנה אתכם לכיוונה.'
       : answer(room, t);
     setMsgs((m) => [...m, { from: 'p', text: t }, { from: 'c', text: reply }]);
     setText('');
@@ -62,7 +63,7 @@ export function HelpPanel({ roomN }) {
         <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="סגירה"><IconClose /></button>
       </div>
       <section className="help-chat">
-        <p className="sp-section">שאלה ל{COMPANION_NAME} <small>(בחינם, לא עולה זמן)</small></p>
+        <p className="sp-section">שאלה ל{COMPANION_NAME} <small>(ללא עלות בזמן)</small></p>
         <div className="help-msgs" ref={list} aria-live="polite">
           {msgs.length === 0 && (
             <p className="msg from-c">
@@ -87,7 +88,7 @@ export function HelpPanel({ roomN }) {
           <input id="help-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="כתבו שאלה…" autoComplete="off" />
           <button type="submit" className="btn small">שאלה</button>
         </form>
-        <p className="fine">התשובות מוכנות מראש, לא בינה מלאכותית.</p>
+        <p className="fine">התשובות נכתבו מראש ואינן נוצרות באמצעות בינה מלאכותית.</p>
       </section>
       {!inHub && (
         <section className="help-hints">
@@ -98,9 +99,9 @@ export function HelpPanel({ roomN }) {
           {more ? (
             confirm ? (
               <div className="confirm">
-                <p>{practice ? 'במצב תרגול רמזים לא עולים זמן.' : 'הרמז יוריד 2 דקות מהשעון. בטוח?'}</p>
+                <p>{practice ? 'במצב תרגול אפשר לקבל רמזים ללא הפסד זמן.' : 'קבלת הרמז תוריד 2 דקות מהזמן שנותר. לאשר?'}</p>
                 <div className="row">
-                  <button type="button" className="btn warn small" onClick={() => { useGame.getState().buyHint(room.n); sfx.hint(); setConfirm(false); }}>כן, רמז {practice ? '' : '(2- דק׳)'}</button>
+                  <button type="button" className="btn warn small" onClick={() => { useGame.getState().buyHint(room.n); sfx.hint(); setConfirm(false); }}>כן, לקבל רמז {practice ? '' : '(2- דק׳)'}</button>
                   <button type="button" className="btn ghost small" onClick={() => setConfirm(false)}>לא עכשיו</button>
                 </div>
               </div>
@@ -112,7 +113,7 @@ export function HelpPanel({ roomN }) {
           ) : (
             <p className="muted small">{GLITCH_NO_MORE}</p>
           )}
-          <p className="fine">רמזים שנוצלו במשחק: {used}</p>
+          <p className="fine">רמזים שקיבלתם במהלך המשחק: {used}</p>
         </section>
       )}
     </aside>
@@ -168,18 +169,51 @@ export function Journal({ roomN }) {
       )}
       <div className="journal-page">
         {room && <h3>{room.n === 8 ? 'חדר הבקרה' : `${layerLabel(room.n)} · ${room.he}`}</h3>}
-        {items.length === 0 && <p className="muted journal-empty">עוד לא מצאתם כאן כלום. מה שתמצאו בחדר הזה יישמר בעמוד הזה.</p>}
+        {items.length === 0 && <p className="muted journal-empty">עדיין לא אספתם מידע בחדר הזה. כל מידע שתמצאו כאן יישמר בעמוד הזה.</p>}
         {items.map((id) => {
           const e = JOURNAL[id];
           return (
             <article key={id} className="journal-entry">
-              <h4>{e.title}</h4>
+              <h4><span className="je-check" aria-label="נאסף">✓</span> {e.title}</h4>
               {e.lines.map((l, i) => <p key={i} dir={e.ltr ? 'ltr' : undefined}>{l}</p>)}
             </article>
           );
         })}
       </div>
+      <NotesField />
     </aside>
+  );
+}
+
+/** The choice after a fixed layer: its short summary video, or straight back to the hall. */
+export const VIDEO_OFFER = {
+  text: 'לפני שממשיכים, אפשר לצפות בסרטון קצר (פחות משתי דקות) שמסכם את מה שלמדתם בשכבה הזאת. השעון מושהה בזמן הצפייה.',
+  watch: 'צפייה בסרטון',
+  skip: 'דילוג וחזרה לאולם',
+};
+
+/** Shown when leaving a fixed room some other way (the back button): watch or skip. */
+export function VideoOffer() {
+  const n = useUI((s) => s.videoOffer);
+  useEffect(() => {
+    if (!n) return undefined;
+    const onKey = (e) => e.key === 'Escape' && useUI.setState({ videoOffer: null });
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [n]);
+  if (!n) return null;
+  const room = roomByNumber(n);
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-label="סרטון סיכום">
+      <div className="modal video-offer">
+        <h2>{room.he} תוקנה</h2>
+        <p>{VIDEO_OFFER.text}</p>
+        <div className="row">
+          <button type="button" className="btn" autoFocus onClick={() => afterSolve(n, true)}>{VIDEO_OFFER.watch}</button>
+          <button type="button" className="btn ghost" onClick={() => afterSolve(n, false)}>{VIDEO_OFFER.skip}</button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -207,17 +241,14 @@ export function SuccessCard({ roomN, onBack }) {
             <span key={n} className={`frag ${solved.includes(n) ? 'on' : ''} ${n === roomN ? 'new' : ''}`} />
           ))}
         </div>
-        <div className="sc-head">
-          <span className="sc-num" aria-hidden="true">{String(room.n).padStart(2, '0')}</span>
-          <div>
-            <span className="kicker">{layerLabel(room.n)} · {room.en} · תוקן</span>
-            <h2>{room.lines.solved}</h2>
-          </div>
-        </div>
+        <span className="kicker">{layerLabel(room.n)} · {room.en} · תוקן</span>
+        <h2>{room.lines.solved}</h2>
         <p className="learned"><b>מה למדנו:</b> {room.learn}</p>
+        <p className="video-offer-text">{VIDEO_OFFER.text}</p>
         <div className="row">
-          <button type="button" className="btn" onClick={onBack}>חזרה לאולם הליבה</button>
-          <button type="button" className="btn ghost" onClick={() => useUI.getState().setSuccessOpen(false)}>להישאר עוד רגע בחדר</button>
+          <button type="button" className="btn" onClick={() => afterSolve(roomN, true)}>{VIDEO_OFFER.watch}</button>
+          <button type="button" className="btn ghost" onClick={() => afterSolve(roomN, false)}>{VIDEO_OFFER.skip}</button>
+          <button type="button" className="link-btn" onClick={() => useUI.getState().setSuccessOpen(false)}>להישאר עוד רגע בחדר</button>
         </div>
       </div>
     </div>
@@ -243,7 +274,7 @@ export function TimeUp() {
     <div className="overlay" role="alertdialog" aria-modal="true" aria-label="הזמן נגמר">
       <div className="modal">
         <h2>נגמר הזמן</h2>
-        <p>חצות עברה, והקובץ עוד לא יצא. המשימה התחרותית הסתיימה, אבל אפשר להמשיך לפתור את השכבות במצב תרגול, בלי שעון.</p>
+        <p>חצות כבר עברה והקובץ עדיין לא נשלח. המשימה התחרותית הסתיימה, אבל תוכלו להמשיך לתקן את השכבות במצב תרגול, ללא הגבלת זמן.</p>
         <div className="row">
           <button type="button" className="btn" onClick={game.enterPractice}>להמשיך במצב תרגול</button>
         </div>
@@ -263,7 +294,11 @@ export function HoverLabel() {
   }, []);
   if (!label) return null;
   // with the mouse locked, the label sits just under the crosshair
-  const at = locked ? { left: window.innerWidth / 2 + 18, top: window.innerHeight / 2 + 16 } : { left: pos.x + 18, top: pos.y + 16 };
+  // near the right edge the (longer) sentence opens to the left of the cursor instead of running off screen
+  const nearEdge = !locked && pos.x > window.innerWidth - 360;
+  const at = locked
+    ? { left: window.innerWidth / 2 + 18, top: window.innerHeight / 2 + 16 }
+    : nearEdge ? { right: window.innerWidth - pos.x + 12, top: pos.y + 16 } : { left: pos.x + 18, top: pos.y + 16 };
   return <div className="hover-label" style={at}>{label}</div>;
 }
 

@@ -52,10 +52,10 @@ function Spotlight({ selector, title, text, step, total, onNext, onSkip, nextLab
 }
 
 const ROOM_TOUR = [
-  { selector: '.standpoints', title: 'מפת החדר', text: 'מעבר מהיר לכל אזור חשוב בחדר. אפשר לנוע גם עם מקשי W A S D או החיצים. החפצים עצמם מקבלים הילה כשעוברים עליהם.' },
+  { selector: '.standpoints', title: 'מפת החדר', text: 'אפשר לעבור במהירות בין האזורים החשובים בחדר או לנוע באמצעות מקשי W A S D או החיצים. חפצים שאפשר להפעיל מודגשים בהילה כשמכוונים אליהם.' },
   { selector: '.hud .timer', title: 'השעון', text: 'יש לכם 30 דקות לכל המשימה. השעון ממשיך לרוץ גם כשאתם נמצאים באולם ובין החדרים.' },
-  { selector: '.file-progress', title: 'הקובץ של נועה', text: 'כל שכבה שתתקנו מדליקה נקודה. כך רואים כמה כבר התקדמתם.' },
-  { selector: '.hud .hint-btn', title: 'נתקעתם?', text: 'כאן מקבלים כיוון. משם אפשר גם לשאול את פינג (בחינם) או לבקש רמז מגליץ׳ (2 דקות).' },
+  { selector: '.file-progress', title: 'הקובץ של נועה', text: 'בכל פעם שתתקנו שכבה, תידלק נקודה נוספת. כך תוכלו לעקוב אחר ההתקדמות שלכם.' },
+  { selector: '.hud .hint-btn', title: 'נתקעתם?', text: 'כאן תוכלו לקבל הכוונה, לשאול את פינג (בחינם) או לבקש רמז מגליץ׳ (2 דקות).' },
 ];
 
 /** First visit to room 1: a short tour of the screen, after the "turn around / click" coach marks. */
@@ -100,11 +100,11 @@ export function JournalTip() {
   return (
     <Spotlight
       selector=".journal-btn"
-      title="נשמר ביומן!"
-      text="כל רמז שמוצאים נשמר כאן, לכל חדר בנפרד. לא צריך לחזור אליו בחדר או לזכור בעל פה."
+      title="נשמר ביומן"
+      text="כל רמז שתמצאו יישמר ביומן, בעמוד של החדר המתאים. תוכלו לעיין בו בכל רגע, בלי לחפש אותו שוב בחדר או לזכור אותו בעל פה."
       step={1}
       total={1}
-      nextLabel="לפתוח את היומן"
+      nextLabel="פתיחת היומן"
       onNext={() => { finish(); useUI.getState().setJournalOpen(true); }}
       onSkip={finish}
     />

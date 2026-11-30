@@ -44,37 +44,41 @@ function Sticker({ id, p, rot }) {
 
 function Devices({ solved }) {
   const top = useMemo(() => wood([2, 1]), []);
+  const journal = useGame((s) => s.journal);
+  const done = DEVICES.map((d) => solved || journal.includes(d.id));
   const leds = useRef([]);
   useFrame(({ clock }) => {
     leds.current.forEach((m, i) => {
-      if (m) m.emissiveIntensity = solved ? 2 : Math.sin(clock.elapsedTime * 3 + i) > 0.6 ? 2 : 0.2;
+      if (m) m.emissiveIntensity = done[i] ? 1.6 : Math.sin(clock.elapsedTime * 3 + i) > 0.6 ? 2 : 0.2;
     });
   });
+  // a checked device: its light turns steady green (instead of blinking amber)
   const led = (i, p) => (
     <mesh position={p} userData={{ noHighlight: true }}>
-      <sphereGeometry args={[0.012, 8, 6]} />
-      <meshStandardMaterial ref={(el) => (leds.current[i] = el)} color="#111" emissive={solved ? '#65CDAA' : '#FFB547'} emissiveIntensity={1} toneMapped={false} />
+      <sphereGeometry args={[done[i] ? 0.018 : 0.012, 8, 6]} />
+      <meshStandardMaterial ref={(el) => (leds.current[i] = el)} color="#111" emissive={done[i] ? '#65CDAA' : '#FFB547'} emissiveIntensity={1} toneMapped={false} />
     </mesh>
   );
+  const label = (i, name, it) => (done[i] ? `${name}: כבר בדקתם את הכתובת. היא שמורה ביומן` : `${name}: לחצו כדי לבדוק את הכתובת של ${it}`);
   return (
     <group>
       {/* long table along the east wall */}
       <Box p={[3.05, 0.78, 0]} s={[0.75, 0.05, 3.9]} map={top} r={0.6} />
       {[-1.8, 1.8].map((z) => <Box key={z} p={[3.05, 0.38, z]} s={[0.65, 0.76, 0.05]} c="#2f353b" m={0.6} r={0.4} />)}
       {/* laptop */}
-      <Interactable label="המחשב הנייד של נועה: לבדוק" standpoint="devices" onActivate={() => inspectDevice('r2-laptop')}>
+      <Interactable label={label(0, 'המחשב הנייד של נועה', 'המחשב')} glow={0.35} standpoint="devices" onActivate={() => inspectDevice('r2-laptop')}>
         <group position={[3.0, 0.81, DEVICES[0].z]}>
           <Box p={[0, 0.012, 0]} s={[0.34, 0.022, 0.48]} c="#b9c0c7" m={0.8} r={0.3} />
           <group position={[0.17, 0.02, 0]} rotation={[0, 0, -0.22]}>
             <Box p={[0, 0.17, 0]} s={[0.018, 0.34, 0.48]} c="#b9c0c7" m={0.8} r={0.3} />
-            <Box p={[-0.011, 0.17, 0]} s={[0.002, 0.3, 0.44]} c="#000" e="#4d6f8c" ei={0.6} noHighlight />
+            <Box p={[-0.011, 0.17, 0]} s={[0.002, 0.3, 0.44]} c="#000" e="#4d6f8c" ei={0.22} noHighlight />
           </group>
           <Sticker id="r2-laptop" p={[-0.171, 0.012, 0.1]} rot={[0, -Math.PI / 2, 0]} />
           {led(0, [-0.172, 0.012, -0.18])}
         </group>
       </Interactable>
       {/* phone on a dock */}
-      <Interactable label="הטלפון של אבא: לבדוק" standpoint="devices" onActivate={() => inspectDevice('r2-phone')}>
+      <Interactable label={label(1, 'הטלפון של אבא', 'הטלפון')} standpoint="devices" onActivate={() => inspectDevice('r2-phone')}>
         <group position={[3.0, 0.81, DEVICES[1].z]}>
           <Box p={[0, 0.03, 0]} s={[0.14, 0.06, 0.16]} c="#2b2f34" m={0.6} r={0.4} />
           <Box p={[0.01, 0.15, 0]} s={[0.02, 0.2, 0.1]} rot={[0, 0, 0.25]} c="#15181b" m={0.5} r={0.25} />
@@ -84,7 +88,7 @@ function Devices({ solved }) {
         </group>
       </Interactable>
       {/* printer */}
-      <Interactable label="המדפסת: לבדוק" standpoint="devices" onActivate={() => inspectDevice('r2-printer')}>
+      <Interactable label={label(2, 'המדפסת', 'המדפסת')} glow={0.5} standpoint="devices" onActivate={() => inspectDevice('r2-printer')}>
         <group position={[3.0, 0.81, DEVICES[2].z]}>
           <Box p={[0, 0.13, 0]} s={[0.42, 0.26, 0.5]} c="#d8dadc" m={0.2} r={0.5} />
           <Box p={[-0.1, 0.27, 0]} s={[0.2, 0.02, 0.4]} c="#3a3f45" m={0.4} r={0.5} />
@@ -150,13 +154,13 @@ function Terminal({ solved }) {
   const open = useUI((s) => s.openOverlay);
   return (
     <group position={[0, 0, -1.75]}>
-      <Interactable label="מסוף המיון: לשבץ חבילות" standpoint="terminal" onActivate={() => (solved ? useUI.getState().say('companion', 'כל החבילות כבר נמסרו.') : open('sort'))}>
+      <Interactable label={solved ? 'מסוף המיון. כל החבילות כבר נמסרו' : 'מסוף המיון. כאן ממיינים את החבילות'} standpoint="terminal" onActivate={() => (solved ? useUI.getState().say('companion', 'כל החבילות כבר נמסרו.') : open('sort'))}>
         <Box p={[0, 0.45, 0]} s={[1.3, 0.9, 0.5]} c="#3a4550" m={0.55} r={0.45} />
         <Box p={[0, 0.91, 0]} s={[1.36, 0.04, 0.56]} c="#1d2227" m={0.5} r={0.35} />
         <group position={[0, 1.18, -0.05]} rotation={[-0.3, 0, 0]}>
           <Box s={[0.9, 0.52, 0.05]} c="#15191d" m={0.5} r={0.4} />
           <Sign p={[0, 0, 0.027]} s={[0.84, 0.46]} lit w={768} h={420} bg={solved ? '#0e2a22' : '#0c1a24'} pad={40} align="center" aged={false}
-            lines={solved ? [{ text: 'המיון הושלם', size: 72, color: '#65CDAA', font: 'Rubik' }] : [{ text: 'מסוף המיון', size: 66, color: '#DDE8EF', font: 'Rubik' }, { text: '3 חבילות ממתינות', size: 46, color: '#FFB547', gap: 20 }, { text: 'לחצו כדי לשבץ', size: 38, color: '#9fb3c6', gap: 16 }]} />
+            lines={solved ? [{ text: 'המיון הושלם', size: 72, color: '#65CDAA', font: 'Rubik' }] : [{ text: 'מסוף המיון', size: 66, color: '#DDE8EF', font: 'Rubik' }, { text: '3 חבילות ממתינות', size: 46, color: '#FFB547', gap: 20 }, { text: 'לחצו כדי למיין', size: 38, color: '#9fb3c6', gap: 16 }]} />
         </group>
       </Interactable>
     </group>
@@ -164,6 +168,7 @@ function Terminal({ solved }) {
 }
 
 function MailWall() {
+  const read = useGame((s) => s.journal.includes('r2-rule'));
   return (
     <group position={[-3.42, 0, 0.4]}>
       {Array.from({ length: 24 }, (_, i) => {
@@ -176,8 +181,8 @@ function MailWall() {
           </group>
         );
       })}
-      <Interactable label="שלט המיון: לקרוא" standpoint="mail" onActivate={() => findClue('r2-rule', 'כלל אחד בלבד בחדר הזה: הכתובת קובעת, לא השם. שמרתי ביומן.')}>
-        <Sign p={[0.08, 2.5, 0]} rot={[0, Math.PI / 2, 0]} s={[1.6, 0.36]} w={1024} h={230} bg="#e6dcc8" border="#5b4636" pad={30} align="center"
+      <Interactable label={read ? 'כבר קראתם את השלט. כלל המיון שמור ביומן' : 'שלט המיון. לחצו כדי לקרוא'} standpoint="mail" onActivate={() => findClue('r2-rule', 'בחדר הזה יש כלל אחד: הכתובת קובעת, לא השם. שמרתי את הכלל ביומן.')}>
+        <Sign p={[0.08, 2.5, 0]} rot={[0, Math.PI / 2, 0]} s={[1.6, 0.36]} lit w={1024} h={230} bg="#cfc5b1" border="#5b4636" pad={30} align="center"
           lines={[{ text: 'נוהל מיון', size: 64, color: '#2a2016', font: 'Rubik' }, { text: 'כל חבילה נמסרת לפי כתובת ה-MAC של היעד', size: 44, color: '#2a2016', weight: 500 }]} />
       </Interactable>
     </group>
@@ -192,7 +197,7 @@ export function Scene() {
       <color attach="background" args={['#0b0f14']} />
       <fog attach="fog" args={['#0b0f14', 8, 18]} />
       <RoomLights fill="#dbe4ee" ground="#2a2622" amount={0.65} solved={solved} />
-      <RoomShell w={7} d={D} h={3.6} wall="#4f5f70" floor="#2f3236" ceil="#23272b" pilaster="#9aa6b2" cove="#e9f1ff" seed={21} />
+      <RoomShell w={7} d={D} h={3.6} wall="#4f5f70" floor="#2f3236" ceil="#23272b" pilaster="#9aa6b2" cove="#e9f1ff" seed={21} skipPilaster={(x, z) => x < 0 && Math.abs(z - 0.3) < 0.2} />
       <RoomDressing accent="#78BCE8" solved={solved} h={3.6} ids={['SW-01', 'SW-02']} />
       <ScannerGantry accent="#78BCE8" />
       <LightPanel p={[-1.2, 3.58, -1]} color="#eef4ff" light={9} />
@@ -214,25 +219,26 @@ export function Scene() {
   );
 }
 
+// Only the MAC decides. All three devices come from the same maker (F0:18:98…), so the difference is at the end.
 const PARCELS = [
-  { id: 'a', name: 'חבילה א', content: 'עבודה_סופית.pdf', mac: 'F0:18:98:4D:7A:02' },
-  { id: 'b', name: 'חבילה ב', content: 'מסמך להדפסה', mac: '3C:22:FB:9A:01:7E' },
-  { id: 'c', name: 'חבילה ג', content: 'תמונה מהטיול', mac: 'A4:5E:60:C2:11:B3' },
+  { id: 'a', name: 'חבילה א', mac: 'F0:18:98:4D:2E:91' },
+  { id: 'b', name: 'חבילה ב', mac: 'F0:18:98:4D:7A:02' },
+  { id: 'c', name: 'חבילה ג', mac: 'F0:18:98:B3:7A:02' },
 ];
 const TARGETS = [
   { id: 'r2-laptop', name: 'המחשב הנייד של נועה' },
   { id: 'r2-phone', name: 'הטלפון של אבא' },
   { id: 'r2-printer', name: 'המדפסת' },
 ];
-const SOLUTION = { 'r2-laptop': 'a', 'r2-phone': 'b', 'r2-printer': 'c' };
+const SOLUTION = { 'r2-laptop': 'b', 'r2-phone': 'a', 'r2-printer': 'c' };
 
 function SortOverlay() {
   const journal = useGame((s) => s.journal);
   const close = useUI((s) => s.closeOverlay);
   const missing = TARGETS.filter((t) => !journal.includes(t.id)).length;
   return (
-    <Device title="מסוף המיון" subtitle="גררו כל חבילה אל המכשיר שהכתובת שלה מתאימה לו" wide clues={['r2-rule']}>
-      {missing > 0 && <Feedback kind="info">{R.lines.missing} ({missing} מכשירים לא נבדקו)</Feedback>}
+    <Device title="מסוף המיון" subtitle="גררו כל חבילה למכשיר שכתובת ה-MAC שלו תואמת לכתובת שעל החבילה" wide clues={['r2-rule', 'r2-laptop', 'r2-phone', 'r2-printer']}>
+      {missing > 0 && <Feedback kind="info">{R.lines.missing} ({missing} מכשירים שטרם נבדקו)</Feedback>}
       <MatchBoard
         items={PARCELS}
         targets={TARGETS}
@@ -240,14 +246,13 @@ function SortOverlay() {
         renderItem={(p) => (
           <span className="parcel">
             <b>{p.name}</b>
-            <small>{p.content}</small>
             <code dir="ltr" title="כתובת היעד">{p.mac}</code>
           </span>
         )}
         renderTarget={(t) => (
           <span className="device-target">
             <b>{t.name}</b>
-            <code dir="ltr">{journal.includes(t.id) ? JOURNAL[t.id].lines[0].replace('MAC: ', '') : 'עוד לא נבדק'}</code>
+            <small>{journal.includes(t.id) ? '✓ נבדק' : 'עוד לא נבדק'}</small>
           </span>
         )}
         onWrong={() => useUI.getState().say('companion', R.lines.wrong)}

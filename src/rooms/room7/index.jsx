@@ -28,6 +28,7 @@ const WINDOWS = [
 
 export function Scene() {
   const solved = useGame((s) => s.solved.includes(7));
+  const cardRead = useGame((s) => s.journal.includes('r7-email'));
   const open = useUI((s) => s.openOverlay);
   const say = useUI((s) => s.say);
   const replay = useUI((s) => s.replayBubble);
@@ -56,7 +57,7 @@ export function Scene() {
         );
       })}
       {/* the counter with the forms tray */}
-      <Interactable label="דלפק הקבלה: טפסים" standpoint="counter" onActivate={() => (solved ? say('companion', 'כל הבקשות כבר אושרו.') : open('forms'))}>
+      <Interactable label={solved ? 'דלפק הקבלה. כל הבקשות כבר אושרו' : 'דלפק הקבלה. כאן משייכים את הטפסים לחלונות המתאימים'} standpoint="counter" onActivate={() => (solved ? say('companion', 'כל הבקשות כבר אושרו.') : open('forms'))}>
         <group position={[0, 0, -2.4]}>
           <Box p={[0, 0.55, 0]} s={[6.4, 1.1, 0.6]} map={counter} r={0.5} />
           <Box p={[0, 1.12, 0]} s={[6.5, 0.05, 0.7]} c="#e9e4d8" m={0.1} r={0.3} />
@@ -89,7 +90,7 @@ export function Scene() {
         {[[-0.4, 0.2, '#f4f1ea'], [0.35, 0.25, '#fff3b0'], [-0.25, -0.22, '#d6ecf7']].map(([x, y, c], i) => (
           <Box key={i} p={[x, y, 0.025]} s={[0.36, 0.26, 0.005]} rot={[0, 0, (i - 1) * 0.06]} c={c} r={0.9} />
         ))}
-        <Interactable label="כרטיס סגל הקורס: לקרוא" standpoint="board" onActivate={() => findClue('r7-email', R.lines.card)}>
+        <Interactable label={cardRead ? 'כבר קראתם את כרטיס הסגל. הפרטים שמורים ביומן' : 'כרטיס סגל הקורס. לחצו כדי לקרוא'} standpoint="board" onActivate={() => findClue('r7-email', R.lines.card)}>
           <Sign p={[0.35, -0.2, 0.03]} s={[0.5, 0.3]} w={512} h={300} bg="#ffffff" border="#d9b25f" pad={24}
             lines={[{ text: 'סגל הקורס', size: 44, color: '#1b2430', font: 'Rubik' }, { text: 'ד״ר לוי, מרצה', size: 36, color: '#1b2430', gap: 8 }, { text: LECTURER_EMAIL, size: 30, color: '#1b2430', dir: 'ltr', font: 'Courier New' }]} />
         </Interactable>
@@ -101,9 +102,9 @@ export function Scene() {
 }
 
 const FORMS = [
-  { id: 'f1', title: 'בקשה: לפתוח את אתר הקורס', icon: 'אתר' },
-  { id: 'f2', title: 'בקשה: לשלוח מייל למרצה', icon: 'מייל' },
-  { id: 'f3', title: 'בקשה: להעלות קובץ לשרת הקבצים (FTP)', icon: 'קובץ' },
+  { id: 'f1', title: 'בקשה לפתיחת אתר הקורס', icon: 'אתר' },
+  { id: 'f2', title: 'בקשה לשליחת מייל למרצה', icon: 'מייל' },
+  { id: 'f3', title: 'בקשה להעלאת קובץ לשרת הקבצים (FTP)', icon: 'קובץ' },
 ];
 const SOLUTION = { w1: 'f1', w2: 'f2', w3: 'f3' };
 
@@ -111,7 +112,7 @@ function FormsOverlay() {
   const close = useUI((s) => s.closeOverlay);
   const say = useUI((s) => s.say);
   return (
-    <Device title="דלפק הקבלה" subtitle="גררו כל טופס לחלון שמטפל בו" wide tone="gold">
+    <Device title="דלפק הקבלה" subtitle="גררו כל טופס לחלון המתאים" wide tone="gold">
       <MatchBoard
         items={FORMS}
         targets={WINDOWS}

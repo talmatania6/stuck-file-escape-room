@@ -103,9 +103,9 @@ export function Bubble() {
   if (collapsed) {
     if (docked) return null;
     return (
-      <button type="button" className="bubble-mini" onClick={replay} aria-label={`לשמוע שוב את ${COMPANION_NAME}`}>
+      <button type="button" className="bubble-mini" onClick={replay} aria-label={`השמעה חוזרת של ${COMPANION_NAME}`}>
         {face ? <img src={face} alt="" /> : <span className="face-fallback" />}
-        <span>{COMPANION_NAME} · לשמוע שוב</span>
+        <span>{COMPANION_NAME} · השמעה חוזרת</span>
       </button>
     );
   }
@@ -144,8 +144,8 @@ export function Bubble() {
           type="button"
           className="icon-btn small voice-toggle"
           aria-pressed={narration}
-          aria-label={narration ? 'לכבות את הקריינות' : 'להפעיל את הקריינות'}
-          title={narration ? 'קריינות פועלת – ללחוץ לכיבוי' : 'קריינות כבויה – ללחוץ להפעלה'}
+          aria-label={narration ? 'כיבוי הקריינות' : 'הפעלת הקריינות'}
+          title={narration ? 'הקריינות פועלת. לחצו לכיבוי' : 'הקריינות כבויה. לחצו להפעלה'}
           onClick={() => useSettings.getState().update({ narration: !narration })}
         >
           {narration ? <IconSound /> : <IconMute />}
@@ -155,7 +155,7 @@ export function Bubble() {
             <IconChevron />
           </button>
         ) : (
-          <button type="button" className="icon-btn small" onClick={collapse} aria-label="לסגור את הבועה">
+          <button type="button" className="icon-btn small" onClick={collapse} aria-label="סגירת בועת הדיבור">
             <IconClose />
           </button>
         )}

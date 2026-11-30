@@ -247,7 +247,7 @@ function MainCabinet({ power, solved }) {
         border: '#3a4652',
         lines: [
           { text: 'המתח נותק', size: 74, color: '#EF6D73', font: 'Rubik' },
-          { text: 'להחזרת המתח: הקלידו את קוד האות', size: 46, color: '#DDE8EF', weight: 500 },
+          { text: 'להחזרת המתח: הקלידו את הקוד ששודר', size: 46, color: '#DDE8EF', weight: 500 },
           { text: 'בלוח הקוד שליד דלת היציאה', size: 46, color: '#DDE8EF', weight: 500 },
         ],
       }),
@@ -257,8 +257,8 @@ function MainCabinet({ power, solved }) {
         bg: '#141b22',
         border: '#3a4652',
         lines: [
-          { text: 'המתח חובר', size: 74, color: '#65CDAA', font: 'Rubik' },
-          { text: 'כל המפסקים במצב פעיל', size: 46, color: '#DDE8EF', weight: 500 },
+          { text: 'אספקת החשמל חודשה', size: 74, color: '#65CDAA', font: 'Rubik' },
+          { text: 'כל המפסקים פועלים', size: 46, color: '#DDE8EF', weight: 500 },
         ],
       }),
     }),
@@ -295,7 +295,7 @@ function MainCabinet({ power, solved }) {
 
   return (
     <group position={[-1.5, 0, -HALF]}>
-      <Interactable label={open || solved ? 'לוח חשמל ראשי' : 'לוח חשמל ראשי: פתיחה'} standpoint="cabinet" onActivate={activate}>
+      <Interactable label={solved ? 'לוח החשמל. אספקת החשמל תקינה' : open ? 'לוח החשמל פתוח. לחצו כדי לסגור' : 'לוח החשמל. לחצו כדי לפתוח'} standpoint="cabinet" onActivate={activate}>
         {/* hollow box: back, sides, top, bottom */}
         <mesh position={[0, 1.15, 0.02]}><boxGeometry args={[1.6, 2.0, 0.04]} /><meshStandardMaterial map={tex.inner} metalness={0.5} roughness={0.6} /></mesh>
         <mesh position={[-0.79, 1.15, 0.24]}><boxGeometry args={[0.03, 2.0, 0.46]} /><meshStandardMaterial map={tex.body} metalness={0.6} roughness={0.5} /></mesh>
@@ -388,7 +388,7 @@ function Voltmeter({ power, solved }) {
   });
   return (
     <group position={[0.35, 1.72, -HALF]}>
-      <Interactable label="מד מתח" standpoint="cabinet" onActivate={() => say('companion', solved ? LINES.voltOn : LINES.voltOff)}>
+      <Interactable label={solved ? 'מד המתח. המתח תקין' : 'מד המתח. לחצו כדי לבדוק אותו'} standpoint="cabinet" onActivate={() => say('companion', solved ? LINES.voltOn : LINES.voltOff)}>
         <mesh position={[0, 0, 0.04]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.24, 0.24, 0.08, 40]} />
           <meshStandardMaterial color="#2f363c" metalness={0.7} roughness={0.4} />
@@ -425,9 +425,9 @@ function Workbench() {
         pad: 36,
         lines: [
           { text: 'כללי משמרת', size: 54, color: '#1b2430', font: 'Rubik' },
-          { text: '1. לפני כל תיקון: לנתק מתח', size: 30, color: '#1b2430', weight: 500, gap: 14 },
+          { text: '1. מנתקים את המתח לפני כל תיקון', size: 30, color: '#1b2430', weight: 500, gap: 14 },
           { text: '2. לא נוגעים בכבל חשוף', size: 30, color: '#1b2430', weight: 500 },
-          { text: '3. כל תקלה: ליומן', size: 30, color: '#1b2430', weight: 500 },
+          { text: '3. מתעדים כל תקלה ביומן', size: 30, color: '#1b2430', weight: 500 },
           { text: '4. הקפה במטבחון בלבד', size: 30, color: '#1b2430', weight: 500 },
           { text: '(מישהו מחק את 4)', size: 26, color: '#7a3b22', weight: 400, gap: 22 },
         ],
@@ -464,6 +464,7 @@ function SignalGenerator() {
   const scope = useMemo(() => new Scope(), []);
   const button = useRef();
   const [playing, setPlaying] = useState(false);
+  const played = useGame((s) => roomFlag(s, 1, 'played'));
   const say = useUI((s) => s.say);
   const tex = useMemo(
     () => ({
@@ -506,7 +507,7 @@ function SignalGenerator() {
   };
   return (
     <group position={[-0.05, 0.93, -0.15]}>
-      <Interactable label={playing ? 'מחולל אותות: משדר…' : 'מחולל אותות: השמעת האות'} standpoint="bench" onActivate={activate}>
+      <Interactable label={playing ? 'מחולל האותות משדר. הקשיבו לצפצופים' : played ? 'מחולל האותות. לחצו כדי לשמוע שוב' : 'מחולל האותות. לחצו כדי לשמוע את האותות'} standpoint="bench" onActivate={activate}>
         <mesh position={[0, 0.18, 0]}><boxGeometry args={[0.46, 0.36, 0.74]} /><meshStandardMaterial map={tex.body} metalness={0.6} roughness={0.45} /></mesh>
         {/* front panel faces +x (into the room) */}
         <mesh position={[0.231, 0.235, -0.11]} rotation={[0, Math.PI / 2, 0]} userData={{ noHighlight: true }}>
@@ -548,6 +549,7 @@ function SignalGenerator() {
 
 function Locker() {
   const [open, setOpen] = useState(false);
+  const read = useGame((s) => s.journal.includes('r1-briefing'));
   const door = useRef();
   const openOverlay = useUI((s) => s.openOverlay);
   const tex = useMemo(
@@ -591,7 +593,7 @@ function Locker() {
   return (
     <group position={[2, 0, HALF]}>
       <Interactable
-        label={open ? 'ארונית צוות' : 'ארונית צוות: פתיחה'}
+        label={open ? 'ארונית הצוות פתוחה. לחצו כדי לסגור' : 'ארונית הצוות. לחצו כדי לפתוח'}
         standpoint="locker"
         onActivate={() => {
           setOpen((o) => !o);
@@ -619,7 +621,7 @@ function Locker() {
           <mesh position={[-0.9, -0.05, -0.03]}><boxGeometry args={[0.03, 0.2, 0.03]} /><meshStandardMaterial color="#20252a" metalness={0.8} roughness={0.3} /></mesh>
         </group>
         {/* the briefing card taped inside, readable once the locker is open */}
-        <Interactable label="תדריך משמרת: קריאה" enabled={open} onActivate={() => openOverlay('note')}>
+        <Interactable label={read ? 'כבר קראתם את התדריך. הוא שמור ביומן' : 'תדריך המשמרת. לחצו כדי לקרוא'} enabled={open} onActivate={() => openOverlay('note')}>
           <mesh position={[-0.12, 1.12, -0.045]} rotation={[0, Math.PI, 0]}>
             <planeGeometry args={[0.44, 0.29]} />
             <meshStandardMaterial map={tex.card} roughness={0.85} />
@@ -656,7 +658,7 @@ function ExitDoor({ power, solved }) {
         g.fillText('2', 256, 560);
         g.font = '700 54px Heebo, sans-serif';
         g.direction = 'rtl';
-        g.fillText('אל שכבה 2', 256, 680);
+        g.fillText('לשכבה 2', 256, 680);
         const t = new THREE.CanvasTexture(c);
         t.colorSpace = THREE.SRGBColorSpace;
         return t;
@@ -698,7 +700,7 @@ function ExitDoor({ power, solved }) {
 
   return (
     <group>
-      <Interactable label={solved ? 'חזרה לאולם הליבה' : 'דלת היציאה: נעולה'} standpoint="door" onActivate={activate}>
+      <Interactable label={solved ? 'הדלת פתוחה. חזרה לאולם' : 'הדלת עדיין נעולה. קודם צריך לפתור את החידה'} standpoint="door" onActivate={activate}>
         {/* frame */}
         <mesh position={[4.44, 1.15, -1.21]}><boxGeometry args={[0.14, 2.3, 0.12]} /><meshStandardMaterial map={tex.frame} metalness={0.7} roughness={0.4} /></mesh>
         <mesh position={[4.44, 1.15, 0.21]}><boxGeometry args={[0.14, 2.3, 0.12]} /><meshStandardMaterial map={tex.frame} metalness={0.7} roughness={0.4} /></mesh>
@@ -745,14 +747,14 @@ function Keypad({ solved }) {
     () => ({
       body: metal('#2a333c', 71),
       screenOff: sign({ w: 512, h: 160, bg: '#0b1410', pad: 30, align: 'center', aged: false, lines: [{ text: 'הזינו קוד · 8 ספרות', size: 52, color: '#FFB547' }] }),
-      screenOn: sign({ w: 512, h: 160, bg: '#0b1410', pad: 30, align: 'center', aged: false, lines: [{ text: 'קוד התקבל · מתח פעיל', size: 52, color: '#65CDAA' }] }),
+      screenOn: sign({ w: 512, h: 160, bg: '#0b1410', pad: 30, align: 'center', aged: false, lines: [{ text: 'הקוד התקבל · המתח חזר', size: 52, color: '#65CDAA' }] }),
       keys: (() => {
         const c = document.createElement('canvas');
         c.width = c.height = 512;
         const g = c.getContext('2d');
         g.fillStyle = '#1b2229';
         g.fillRect(0, 0, 512, 512);
-        const keys = [['1', 'מחק'], ['0', 'אישור']];
+        const keys = [['1', 'מחיקה'], ['0', 'אישור']];
         keys.forEach((row, r) =>
           row.forEach((k, i) => {
             const x = 40 + i * 236, y = 40 + r * 236;
@@ -776,7 +778,7 @@ function Keypad({ solved }) {
   return (
     <group position={[4.47, 1.38, -1.62]} rotation={[0, -Math.PI / 2, 0]}>
       <Interactable
-        label={solved ? 'לוח קוד הדלת' : 'לוח קוד הדלת: הקלדה'}
+        label={solved ? 'לוח הקוד. הקוד כבר התקבל' : 'לוח הקוד של הדלת. לחצו כדי להזין קוד'}
         standpoint="door"
         onActivate={() => (solved ? say('companion', 'הקוד כבר התקבל.') : openOverlay('keypad'))}
       >

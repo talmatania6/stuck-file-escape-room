@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useGame, useUI } from '../game/store';
+import { useGame, useUI, GAME_MS } from '../game/store';
 import { ROOMS, layerLabel } from '../game/rooms';
 import { IconClose } from './Icons';
 
@@ -82,7 +82,7 @@ function Panel() {
           <button type="button" onClick={() => go('hub')}>אולם הליבה</button>
           {ROOMS.map((r) => (
             <button key={r.n} type="button" className={g.screen === 'room' && g.currentRoom === r.n ? 'on' : ''} onClick={() => go('room', r.n)}>
-              {r.n === 8 ? 'חדר הבקרה (שכבה 8)' : `${layerLabel(r.n)} · ${r.he}`}
+              {r.n === 8 ? 'חדר הבקרה' : `${layerLabel(r.n)} · ${r.he}`}
             </button>
           ))}
           <button type="button" onClick={() => go('victory')}>מסך ניצחון</button>
@@ -92,10 +92,10 @@ function Panel() {
         <h3>זמן</h3>
         <label className="admin-toggle">
           <input type="checkbox" checked={g.practice} onChange={(e) => g.adminTimer(e.target.checked)} />
-          <span>בלי טיימר (מצב תרגול)</span>
+          <span>ללא הגבלת זמן (מצב תרגול)</span>
         </label>
         <div className="row">
-          <button type="button" className="btn ghost small" onClick={g.adminResetClock}>איפוס השעון ל-20:00</button>
+          <button type="button" className="btn ghost small" onClick={g.adminResetClock}>{`איפוס השעון ל-${GAME_MS / 60000}:00`}</button>
         </div>
       </section>
       <section>
@@ -127,7 +127,7 @@ export function Admin() {
   const [unlocked, setUnlocked] = useState(isUnlocked);
   useEffect(() => {
     const onKey = (e) => {
-      if (e.ctrlKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) {
+      if ((e.ctrlKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) || (e.ctrlKey && e.altKey && e.code === 'KeyM')) {
         e.preventDefault();
         setUnlocked(isUnlocked());
         setOpen(!useUI.getState().adminOpen);
@@ -138,7 +138,7 @@ export function Admin() {
   }, [setOpen]);
   return (
     <>
-      <button type="button" className="admin-fab" aria-label="ממשק מנהלים" title="ממשק מנהלים (Ctrl+Shift+M)" onClick={() => { setUnlocked(isUnlocked()); setOpen(!open); }}>
+      <button type="button" className="admin-fab" aria-label="ממשק מנהלים" title="ממשק מנהלים (Ctrl+Alt+M)" onClick={() => { setUnlocked(isUnlocked()); setOpen(!open); }}>
         <LockIcon />
       </button>
       {open && (

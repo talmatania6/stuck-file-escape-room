@@ -27,7 +27,7 @@ export function HintPanel() {
   if (!open || !['hub', 'room'].includes(game.screen)) return null;
   const firstOpen = steps.findIndex((s) => !(s.done && s.done(game)));
   return (
-    <aside className="hint-pop" role="dialog" aria-label="רמז – מה עושים כאן">
+    <aside className="hint-pop" role="dialog" aria-label="רמז: מה עושים כאן">
       <div className="hint-head">
         <span className="hint-icon"><IconBulb /></span>
         <div>
@@ -49,13 +49,13 @@ export function HintPanel() {
       </ol>
       {inRoom && pingHints.length > 0 && (
         <details className="hint-ping">
-          <summary className="hint-ping-title">מה פינג אמרה בחדר</summary>
+          <summary className="hint-ping-title">ההסבר של פינג בחדר</summary>
           {pingHints.map((t) => <p key={t}>{t}</p>)}
         </details>
       )}
       {inRoom && (
         <button type="button" className="link-btn hint-more" onClick={() => { setOpen(false); useUI.getState().setHelpOpen(true); }}>
-          תקועים? לשאול את פינג (חינם) או רמז מגליץ׳ (2 דק׳)
+          אם נתקעתם, תוכלו לשאול את פינג (חינם) או לקבל רמז מגליץ׳ (2 דק׳)
         </button>
       )}
     </aside>

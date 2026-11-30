@@ -105,6 +105,7 @@ export function RoomShell({
   panelRows = 3,
   floorTiles = 6,
   seed = 1,
+  skipPilaster = null, // (x, z) => true to leave a pilaster out (where it would cover a board)
   keyLight = {},
   greebles = true,
 }) {
@@ -127,12 +128,12 @@ export function RoomShell({
   );
   const W = w / 2, D = d / 2;
   const sideW = W - 0.75;
-  const pil = (x, z, ry) => (
+  const pil = (x, z, ry) => (skipPilaster && skipPilaster(x, z) ? null : (
     <group key={`${x}-${z}`} position={[x, h / 2, z]} rotation={[0, ry, 0]}>
       <Box s={[0.34, h, 0.16]} c={pilaster} m={0.6} r={0.45} />
       <Box p={[0, -h / 2 + 0.6, 0.085]} s={[0.22, 0.02, 0.01]} c="#000" e={cove} ei={0.5} noHighlight />
     </group>
-  );
+  ));
   const pilasters = [];
   // the centre of the back wall is where each room hangs its main board – keep it clear
   for (let x = -W + 1.6; x < W - 0.8; x += 2.2) if (Math.abs(x) > 1.0) pilasters.push(pil(x, -D + 0.08, 0));
@@ -202,7 +203,7 @@ export function ExitDoor({ d = 7, open, onActivate, accent = '#3FD0E0' }) {
   });
   return (
     <group position={[0, 0, D]} rotation={[0, Math.PI, 0]}>
-      <Interactable label={open ? 'חזרה לאולם הליבה' : 'דלת היציאה: נעולה'} onActivate={onActivate}>
+      <Interactable label={open ? 'הדלת פתוחה. חזרה לאולם' : 'הדלת עדיין נעולה. קודם צריך לפתור את החידה'} onActivate={onActivate}>
         <Box p={[-0.8, 1.22, 0.04]} s={[0.12, 2.44, 0.18]} c="#2a2f35" m={0.7} r={0.35} />
         <Box p={[0.8, 1.22, 0.04]} s={[0.12, 2.44, 0.18]} c="#2a2f35" m={0.7} r={0.35} />
         <Box p={[0, 2.46, 0.04]} s={[1.72, 0.12, 0.18]} c="#2a2f35" m={0.7} r={0.35} />

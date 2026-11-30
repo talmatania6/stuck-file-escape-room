@@ -21,7 +21,7 @@ const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.t
 export function KeyActionPrompt() {
   const hover = useKeyAction((s) => s.hover);
   const near = useKeyAction((s) => s.near);
-  const busy = useUI((s) => Boolean(s.overlay) || s.helpOpen || s.journalOpen || s.successOpen || s.fading || s.hintOpen || s.videoOpen);
+  const busy = useUI((s) => Boolean(s.overlay) || s.helpOpen || s.journalOpen || s.successOpen || s.fading || s.hintOpen || s.videoOpen || s.videoOffer);
   const settings = usePointer((s) => s.settingsOpen);
   const act = hover || near;
 
@@ -32,7 +32,7 @@ export function KeyActionPrompt() {
       // a focused button already reacts to Enter on its own
       if (e.code !== 'KeyE' && e.target?.tagName === 'BUTTON') return;
       const ui = useUI.getState();
-      if (ui.overlay || ui.helpOpen || ui.journalOpen || ui.successOpen || ui.fading || ui.videoOpen || usePointer.getState().settingsOpen) return;
+      if (ui.overlay || ui.helpOpen || ui.journalOpen || ui.successOpen || ui.fading || ui.videoOpen || ui.videoOffer || usePointer.getState().settingsOpen) return;
       const k = useKeyAction.getState();
       const a = k.hover || k.near;
       if (!a) return;

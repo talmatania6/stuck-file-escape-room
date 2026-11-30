@@ -18,7 +18,7 @@ export function ResetConfirm() {
     <div className="overlay reset-overlay" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-text">
       <div className="modal">
         <h2 id="reset-title">להתחיל מחדש?</h2>
-        <p id="reset-text">בטוחים שרוצים להתחיל את המשחק מחדש? כל ההתקדמות תימחק: השכבות שתוקנו, היומן, הרמזים והשעון.</p>
+        <p id="reset-text">בטוחים שאתם רוצים להתחיל מחדש? כל ההתקדמות תימחק: תיקון השכבות, תוכן היומן והרמזים שקיבלתם. השעון יתאפס.</p>
         <div className="row">
           <button type="button" className="btn ghost" ref={cancel} onClick={() => setOpen(false)}>ביטול</button>
           <button type="button" className="btn warn" onClick={resetGame}>כן, להתחיל מחדש</button>

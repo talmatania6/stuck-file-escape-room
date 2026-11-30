@@ -93,7 +93,7 @@ export function IntroVideo() {
           <h2>הכול מוכן. נועה סומכת עליכם שתשלחו את הקובץ בזמן.</h2>
           <div className="iv-end-actions">
             <button type="button" className="btn big" onClick={go} autoFocus>יוצאים לדרך</button>
-            <button type="button" className="btn ghost" onClick={replay}>לצפות שוב</button>
+            <button type="button" className="btn ghost" onClick={replay}>צפייה חוזרת</button>
           </div>
         </div>
       )}
@@ -107,7 +107,7 @@ export function IntroVideo() {
           <button type="button" className="iv-ctl" onClick={() => { useGame.getState().setMuted(!muted); setAudioMuted(!muted); }} aria-label={muted ? 'הפעלת סאונד' : 'השתקה'}>
             {muted ? <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M17 9l5 6M22 9l-5 6" /></svg> : <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 9a4 4 0 0 1 0 6" /></svg>}
           </button>
-          <button type="button" className="iv-ctl iv-skip" onClick={finish}>דלגו</button>
+          <button type="button" className="iv-ctl iv-skip" onClick={finish}>דילוג</button>
         </div>
       )}
       <div className="iv-progress"><span style={{ width: `${ended ? 100 : Math.min(100, progress * 100)}%` }} /></div>

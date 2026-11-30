@@ -89,8 +89,6 @@ function Door({ layer, state, opening, unlocking, onClick }) {
   const right = useRef();
   const strips = useRef([]);
   const flash = useRef(0);
-  const metalTex = useMemo(() => metal('#2b3036', 90 + layer.n, [1, 2]), [layer.n]);
-  const scratch = useMemo(() => normalTex('scratched', [1, 3]), []);
   const stateColor = state === 'done' ? '#65CDAA' : state === 'active' ? '#3FD0E0' : '#FFB547';
   useEffect(() => {
     if (unlocking) flash.current = 1;
@@ -110,43 +108,47 @@ function Door({ layer, state, opening, unlocking, onClick }) {
   const a = doorAngle(layer.n);
   return (
     <group position={[Math.sin(a) * DOOR_R, 0, -Math.cos(a) * DOOR_R]} rotation={[0, -a, 0]}>
-      <Interactable label={state === 'active' ? `LAYER ${String(layer.n).padStart(2, '0')} · ${layer.en} · כניסה` : `LAYER ${String(layer.n).padStart(2, '0')} · ${layer.en}`} onActivate={onClick}>
+      <Interactable label={state === 'active' ? `שכבה ${layer.n}. הדלת פתוחה. לחצו כדי להיכנס` : state === 'done' ? `שכבה ${layer.n} כבר תוקנה. אפשר להיכנס שוב` : `שכבה ${layer.n}. הדלת עדיין נעולה`} onActivate={onClick}>
         {/* deep portal */}
-        <Box p={[-1.15, 1.75, 0.1]} s={[0.36, 3.5, 0.7]} map={metalTex} c="#9aa3ab" m={0.8} r={0.32} nmap={scratch} ns={0.5} />
-        <Box p={[1.15, 1.75, 0.1]} s={[0.36, 3.5, 0.7]} map={metalTex} c="#9aa3ab" m={0.8} r={0.32} nmap={scratch} ns={0.5} />
-        <Box p={[0, 3.62, 0.1]} s={[2.66, 0.36, 0.7]} map={metalTex} c="#9aa3ab" m={0.8} r={0.32} nmap={scratch} ns={0.5} />
+        {/* slim matte frame (no metal textures: cheaper and calmer) */}
+        <Box p={[-1.06, 1.75, 0.1]} s={[0.18, 3.5, 0.5]} c="#1b2026" m={0.35} r={0.55} />
+        <Box p={[1.06, 1.75, 0.1]} s={[0.18, 3.5, 0.5]} c="#1b2026" m={0.35} r={0.55} />
+        <Box p={[0, 3.53, 0.1]} s={[2.3, 0.18, 0.5]} c="#1b2026" m={0.35} r={0.55} />
         <Box p={[0, 0.02, 0.1]} s={[2.3, 0.04, 0.7]} c="#1c1f23" m={0.7} r={0.3} />
         {/* accent chamfers, the only lit lines, and they speak: amber locked, turquoise open, green fixed */}
         {[-0.965, 0.965].map((x, i) => (
-          <mesh key={x} position={[x, 1.75, 0.46]} userData={{ noHighlight: true }}>
+          <mesh key={x} position={[x, 1.75, 0.36]} userData={{ noHighlight: true }}>
             <boxGeometry args={[0.025, 3.3, 0.02]} />
             <meshStandardMaterial ref={(el) => (strips.current[i] = el)} color="#000" emissive={stateColor} emissiveIntensity={1} toneMapped={false} />
           </mesh>
         ))}
-        <mesh position={[0, 3.44, 0.46]} userData={{ noHighlight: true }}>
+        <mesh position={[0, 3.44, 0.36]} userData={{ noHighlight: true }}>
           <boxGeometry args={[1.95, 0.025, 0.02]} />
           <meshStandardMaterial ref={(el) => (strips.current[2] = el)} color="#000" emissive={stateColor} emissiveIntensity={1} toneMapped={false} />
         </mesh>
         {/* leaves */}
         <group position={[0, 1.72, 0]}>
-          <mesh ref={left} position={[-0.475, 0, 0]}>
-            <boxGeometry args={[0.95, 3.36, 0.06]} />
-            <meshStandardMaterial attach="material-0" color="#23272c" metalness={0.7} roughness={0.4} />
-            <meshStandardMaterial attach="material-1" color="#23272c" metalness={0.7} roughness={0.4} />
-            <meshStandardMaterial attach="material-2" color="#23272c" metalness={0.7} roughness={0.4} />
-            <meshStandardMaterial attach="material-3" color="#23272c" metalness={0.7} roughness={0.4} />
-            <meshStandardMaterial attach="material-4" map={lTex} metalness={0.45} roughness={0.45} />
-            <meshStandardMaterial attach="material-5" color="#23272c" metalness={0.7} roughness={0.4} />
-          </mesh>
-          <mesh ref={right} position={[0.475, 0, 0]}>
-            <boxGeometry args={[0.95, 3.36, 0.06]} />
-            <meshStandardMaterial attach="material-0" color="#23272c" metalness={0.7} roughness={0.4} />
-            <meshStandardMaterial attach="material-1" color="#23272c" metalness={0.7} roughness={0.4} />
-            <meshStandardMaterial attach="material-2" color="#23272c" metalness={0.7} roughness={0.4} />
-            <meshStandardMaterial attach="material-3" color="#23272c" metalness={0.7} roughness={0.4} />
-            <meshStandardMaterial attach="material-4" map={rTex} metalness={0.45} roughness={0.45} />
-            <meshStandardMaterial attach="material-5" color="#23272c" metalness={0.7} roughness={0.4} />
-          </mesh>
+          {/* each leaf: one plain slab + one printed face (2 draw calls instead of 6) */}
+          <group ref={left} position={[-0.475, 0, 0]}>
+            <mesh>
+              <boxGeometry args={[0.95, 3.36, 0.06]} />
+              <meshStandardMaterial color="#1e2329" metalness={0.4} roughness={0.5} />
+            </mesh>
+            <mesh position={[0, 0, 0.031]}>
+              <planeGeometry args={[0.95, 3.36]} />
+              <meshStandardMaterial map={lTex} metalness={0.2} roughness={0.55} />
+            </mesh>
+          </group>
+          <group ref={right} position={[0.475, 0, 0]}>
+            <mesh>
+              <boxGeometry args={[0.95, 3.36, 0.06]} />
+              <meshStandardMaterial color="#1e2329" metalness={0.4} roughness={0.5} />
+            </mesh>
+            <mesh position={[0, 0, 0.031]}>
+              <planeGeometry args={[0.95, 3.36]} />
+              <meshStandardMaterial map={rTex} metalness={0.2} roughness={0.55} />
+            </mesh>
+          </group>
         </group>
         {/* the passage behind, glowing in the layer's colour once open */}
         <Box p={[0, 1.72, -0.3]} s={[1.9, 3.36, 0.04]} c="#0a0d10" e={layer.accent} ei={state === 'locked' ? 0.04 : 0.35} noHighlight />
@@ -315,7 +317,7 @@ function Core({ solved, onActivate, celebrate }) {
   });
   return (
     <group>
-      <Interactable label={ready ? 'עמדת השליחה: לשלוח את הקובץ' : 'ליבת המערכת: מצב הקובץ'} onActivate={onActivate}>
+      <Interactable label={ready ? 'עמדת השליחה. לחצו כדי לשלוח את הקובץ' : 'ליבת המערכת. כאן תוכלו לראות כמה שכבות כבר תוקנו'} onActivate={onActivate}>
         {/* floor platform */}
         <Cyl p={[0, 0.04, 0]} a={[1.9, 2.0, 0.08, 64]} c="#2c3136" m={0.7} r={0.35} />
         <mesh position={[0, 0.085, 0]} rotation={[-Math.PI / 2, 0, 0]} userData={{ noHighlight: true }}>
@@ -371,11 +373,14 @@ function Core({ solved, onActivate, celebrate }) {
  * Keyboard play: looking at the lit door (or walking up to any door) offers "Enter · להיכנס".
  * Enter (or E) then does exactly what clicking the door does.
  */
-function DoorReach({ solved, onDoor }) {
+function DoorReach({ solved, onDoor, onCore }) {
   const t = useRef(0);
   const dir = useMemo(() => new THREE.Vector3(), []);
   const click = useRef(onDoor);
   click.current = onDoor;
+  const core = useRef(onCore);
+  core.current = onCore;
+  const ready = [1, 2, 3, 4, 5, 6, 7].every((n) => solved.includes(n));
   useEffect(() => () => useKeyAction.getState().setNear(null), []);
   useFrame(({ camera }, dt) => {
     t.current += dt;
@@ -395,10 +400,16 @@ function DoorReach({ solved, onDoor }) {
       if (!best || d < best.d) best = { n: l.n, en: l.en, d };
     }
     const k = useKeyAction.getState();
+    // all seven fixed: wherever you look, Enter sends the file from the console you stand in
+    if (ready) {
+      const label = 'לשלוח את הקובץ';
+      if (k.near?.label !== label) k.setNear({ label, run: () => core.current() });
+      return;
+    }
     if (!best) { if (k.near) k.setNear(null); return; }
     const st = doorState(best.n, solved);
     const code = `LAYER ${String(best.n).padStart(2, '0')}`;
-    const label = st === 'locked' ? `${code} · נעולה` : `להיכנס · ${code} · ${best.en}`;
+    const label = st === 'locked' ? `${code} · נעולה` : `כניסה · ${code} · ${best.en}`;
     if (k.near?.label !== label) k.setNear({ label, run: () => click.current(best.n) });
   });
   return null;
@@ -472,6 +483,12 @@ export function HubScene({ celebrate = false }) {
     }, 2500);
   };
 
+  // the HUD's "לשלוח את הקובץ" button runs the same thing as clicking the console
+  useEffect(() => {
+    useUI.setState({ coreAction: done7.length === 7 ? () => clickCoreRef.current() : null });
+    return () => useUI.setState({ coreAction: null });
+  }, [done7.length]);
+  const clickCoreRef = useRef(null);
   const clickCore = () => {
     if (done7.length === 7 && !busy.current) {
       busy.current = true;
@@ -485,6 +502,7 @@ export function HubScene({ celebrate = false }) {
     }
     speak(HUB_TEXT.core(done7.length));
   };
+  clickCoreRef.current = clickCore;
 
   return (
     <>
@@ -505,7 +523,7 @@ export function HubScene({ celebrate = false }) {
         />
       ))}
       {!celebrate && <Companion position={[-1.35, 0, -3.3]} facing={0.35} onActivate={() => useUI.getState().replayBubble()} />}
-      {!celebrate && <DoorReach solved={solved} onDoor={clickDoor} />}
+      {!celebrate && <DoorReach solved={solved} onDoor={clickDoor} onCore={clickCore} />}
     </>
   );
 }

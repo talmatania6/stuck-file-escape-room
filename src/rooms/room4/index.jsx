@@ -23,14 +23,14 @@ export const standpoints = {
 
 const UDP_Q = [
   { q: 'באיזו שכבה ביטים עוברים כאותות חשמל, אור או רדיו?', a: ['הפיזית', 'הרשת', 'היישום'], ok: 0 },
-  { q: 'לפי מה שכבת הקו יודעת לאיזה מכשיר ברשת הביתית לשלוח?', a: ['כתובת IP', 'כתובת MAC', 'שם הקובץ'], ok: 1 },
+  { q: 'לפי איזה מידע שכבת הקו מזהה את מכשיר היעד ברשת הביתית?', a: ['כתובת IP', 'כתובת MAC', 'שם הקובץ'], ok: 1 },
   { q: 'מי בוחר את הדרך בין רשתות שונות?', a: ['מתג', 'כבל', 'נתב'], ok: 2 },
-  { q: 'בשיחת וידאו, מה חשוב יותר?', a: ['שהתמונה תזרום בלי עיכוב', 'שכל פריים יגיע, גם באיחור'], ok: 0 },
+  { q: 'בשיחת וידאו, מה חשוב יותר?', a: ['שהווידאו יתנגן ברצף וללא עיכובים', 'שכל פריים יגיע, גם באיחור'], ok: 0 },
 ];
 const TCP_Q = [
-  { q: 'קובץ שחייב להגיע שלם, באיזה פרוטוקול שולחים?', a: ['UDP', 'TCP'], ok: 1 },
-  { q: 'מה TCP עושה כשחלק לא הגיע?', a: ['מוותר עליו', 'שולח אותו שוב', 'מוחק את כל הקובץ'], ok: 1 },
-  { q: 'למה החלקים ממוספרים?', a: ['כדי שיהיו מהירים יותר', 'כדי להצפין אותם', 'כדי לסדר אותם מחדש ולגלות מה חסר'], ok: 2 },
+  { q: 'באיזה פרוטוקול כדאי לשלוח קובץ שחייב להגיע בשלמותו?', a: ['UDP', 'TCP'], ok: 1 },
+  { q: 'מה TCP עושה כשאחד מחלקי המידע לא מגיע ליעד?', a: ['מוותר עליו', 'שולח אותו שוב', 'מוחק את כל הקובץ'], ok: 1 },
+  { q: 'למה החלקים ממוספרים?', a: ['כדי שיהיו מהירים יותר', 'כדי להצפין אותם', 'כדי לסדר אותם לפי הסדר ולזהות חלקים חסרים'], ok: 2 },
 ];
 const UDP_SECONDS = 10;
 
@@ -101,7 +101,7 @@ export function Scene() {
       <LightPanel p={[1.4, 3.78, 0.8]} color="#fff0dc" light={9} />
       <Pl p={[0, 0.005, -2.0]} rot={[-Math.PI / 2, 0, 0]} s={[6.4, 0.12]} map={floorLine} r={0.7} />
       <Crates solved={solved} />
-      <Interactable label="מסוף המשלוחים: להתחיל" standpoint="console" onActivate={() => (solved ? say('companion', 'כל החלקים כבר הגיעו.') : open('ship'))}>
+      <Interactable label={solved ? 'מסוף המשלוחים. כל החלקים כבר הגיעו' : 'מסוף המשלוחים. לחצו כדי להתחיל'} standpoint="console" onActivate={() => (solved ? say('companion', 'כל החלקים כבר הגיעו.') : open('ship'))}>
         <group position={[1.6, 0, -1.5]}>
           <Box p={[0, 0.55, 0]} s={[0.7, 1.1, 0.5]} c="#3a3532" m={0.6} r={0.45} />
           <group position={[0, 1.3, 0.02]} rotation={[-0.35, 0, 0]}>
@@ -146,9 +146,14 @@ function ShipOverlay() {
   useEffect(() => {
     if (round !== 'udp') return;
     setLeft(UDP_SECONDS);
-    const id = setInterval(() => setLeft((s) => s - 1), 1000);
+    // the clock waits while Ping is talking, so the team can listen and still have the full time to answer
+    const id = setInterval(() => {
+      if (useUI.getState().voiceBusy) return;
+      setLeft((s) => s - 1);
+    }, 1000);
     return () => clearInterval(id);
   }, [round, i]);
+  const talking = useUI((s) => s.voiceBusy);
   useEffect(() => {
     if (round === 'udp' && left <= 0 && !lock) answerUdp(-1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -160,7 +165,7 @@ function ShipOverlay() {
     const ok = k === UDP_Q[i].ok;
     ok ? sfx.drop() : sfx.buzz();
     setUdpRes((r) => r.map((v, j) => (j === i ? (ok ? 'ok' : 'lost') : v)));
-    setMsg(ok ? { kind: 'ok', text: 'החבילה הגיעה.' } : { kind: 'error', text: k === -1 ? 'נגמר הזמן, החבילה אבדה, ואף אחד לא שולח אותה שוב.' : 'תשובה לא נכונה, החבילה אבדה, ואף אחד לא שולח אותה שוב.' });
+    setMsg(ok ? { kind: 'ok', text: 'החבילה הגיעה.' } : { kind: 'error', text: k === -1 ? 'הזמן נגמר. החבילה אבדה ולא תישלח שוב.' : 'תשובה לא נכונה. החבילה אבדה ולא תישלח שוב.' });
     setTimeout(() => {
       setLock(false);
       setMsg(null);
@@ -179,7 +184,7 @@ function ShipOverlay() {
       sfx.drop();
       setLock(true);
       setTcpRes((r) => r.map((v, j) => (j === i ? 'ok' : v)));
-      setMsg({ kind: 'ok', text: 'אישור (ACK) התקבל. החלק הבא.' });
+      setMsg({ kind: 'ok', text: 'אישור (ACK) התקבל. עוברים לחלק הבא.' });
       setTimeout(() => {
         setLock(false);
         setMsg(null);
@@ -206,33 +211,33 @@ function ShipOverlay() {
     <Device title="מסוף המשלוחים" subtitle={round.startsWith('udp') ? 'סיבוב 1 · UDP' : round === 'intro' ? 'שני סיבובים' : 'סיבוב 2 · TCP'} wide tone="rust">
       {round === 'intro' && (
         <div className="ship-intro">
-          <p>שולחים את חלקי הקובץ פעמיים, כל פעם בשיטה אחרת. כל שאלה היא חבילה.</p>
+          <p>שולחים את חלקי הקובץ פעמיים, בכל פעם בשיטה אחרת. כל שאלה מייצגת חבילה.</p>
           <div className="ship-compare">
             <div className="sc udp">
               <span className="sc-tag" dir="ltr">UDP</span>
-              <b>מהר, בלי לבדוק</b>
+              <b>שליחה מהירה, ללא בדיקת הגעה</b>
               <span>{UDP_Q.length} שאלות · {UDP_SECONDS} שניות לכל אחת. טעות = חבילה שאבדה.</span>
             </div>
             <div className="sc tcp">
               <span className="sc-tag" dir="ltr">TCP</span>
-              <b>לאט, אבל הכול מגיע</b>
+              <b>שליחה אמינה, עם בדיקת הגעה</b>
               <span>{TCP_Q.length} שאלות. טעות = החבילה נשלחת שוב.</span>
             </div>
           </div>
-          <button type="button" className="btn" onClick={() => { setRound('udp'); setI(0); say('companion', R.lines.udpIntro); }}>מתחילים: UDP</button>
+          <button type="button" className="btn" onClick={() => { setRound('udp'); setI(0); say('companion', R.lines.udpIntro); }}>התחלת סיבוב UDP</button>
         </div>
       )}
       {round === 'udpDone' && (
         <div className="ship-intro">
           <Packets list={udpRes} />
-          <p>{udpRes.filter((r) => r === 'ok').length} מתוך {UDP_Q.length} חבילות הגיעו. מה שאבד, פשוט לא הגיע. ב-UDP אף אחד לא בודק ולא שולח שוב.</p>
+          <p>{udpRes.filter((r) => r === 'ok').length} מתוך {UDP_Q.length} חבילות הגיעו. החבילות שאבדו לא יישלחו שוב. UDP לא מוודא שהמידע הגיע ולא שולח מחדש מידע שאבד.</p>
           <button type="button" className="btn" onClick={() => { setRound('tcp'); setI(0); say('companion', R.lines.tcpIntro); }}>לסיבוב 2: TCP</button>
         </div>
       )}
       {round === 'done' && (
         <div className="ship-intro">
           <Packets list={tcpRes} />
-          <Feedback kind="ok">כל החלקים הגיעו, ובסדר הנכון. ככה TCP.</Feedback>
+          <Feedback kind="ok">כל החלקים הגיעו והם מסודרים בסדר הנכון. כך TCP מבטיח העברה אמינה.</Feedback>
         </div>
       )}
       {q && (
@@ -240,7 +245,7 @@ function ShipOverlay() {
           <Packets list={(round === 'udp' ? udpRes : tcpRes).map((v, j) => (j === i && !v ? 'now' : v))} />
           <div className="quiz-head">
             <span>חבילה {i + 1} מתוך {round === 'udp' ? UDP_Q.length : TCP_Q.length}</span>
-            {round === 'udp' && <span className={`countdown ${left <= 3 ? 'urgent' : ''}`}>{Math.max(0, left)} שנ׳</span>}
+            {round === 'udp' && <span className={`countdown ${left <= 3 ? 'urgent' : ''}`}>{talking ? 'השעון מושהה בזמן שפינג מדברת' : `${Math.max(0, left)} שנ׳`}</span>}
           </div>
           <p className="quiz-q">{q.q}</p>
           <div className="quiz-answers">

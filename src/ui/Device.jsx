@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useGame, useUI } from '../game/store';
-import { JOURNAL, ROOMS } from '../game/rooms';
+import { JOURNAL } from '../game/rooms';
 import { sfx } from '../audio/audio';
 import { IconClose } from './Icons';
 import { HintButton } from './Hint';
@@ -9,21 +9,36 @@ import { HintButton } from './Hint';
  * Clues the team already found that this puzzle needs, kept beside it (collapsed to a line
  * each, opened on demand) – so nobody has to close the puzzle to look something up.
  */
+/** The team's own notes: free text, kept between rooms and after closing (separate from the clues). */
+export function NotesField({ compact }) {
+  const notes = useGame((s) => s.notes || '');
+  const setNotes = useGame((s) => s.setNotes);
+  return (
+    <label className={`notes-field ${compact ? 'compact' : ''}`}>
+      <span>הפתקים שלנו</span>
+      <textarea value={notes} onChange={(e) => setNotes(e.target.value)} dir="auto" spellCheck={false}
+        rows={compact ? 3 : 4} placeholder="כתבו כאן הערות והעתיקו מהן לתשובות לפי הצורך" />
+    </label>
+  );
+}
+
 function ClueRail({ ids }) {
   const journal = useGame((s) => s.journal);
+  const hasNotes = useGame((s) => Boolean((s.notes || '').trim()));
   const found = (ids || []).filter((id) => journal.includes(id) && JOURNAL[id]);
-  if (!found.length) return null;
+  if (!found.length && !hasNotes) return null;
   return (
     <aside className="clue-rail" aria-label="מהיומן">
       <span className="clue-rail-title">מהיומן</span>
-      {found.map((id, i) => (
-        <details key={id} open={i === 0}>
+      {found.map((id) => (
+        <details key={id} open>
           <summary>{JOURNAL[id].title}</summary>
           <ul dir={JOURNAL[id].ltr ? 'ltr' : undefined}>
             {JOURNAL[id].lines.map((l) => <li key={l}>{l}</li>)}
           </ul>
         </details>
       ))}
+      {hasNotes && <NotesField compact />}
     </aside>
   );
 }
@@ -35,7 +50,6 @@ function ClueRail({ ids }) {
  */
 export function Device({ title, subtitle, tone = 'steel', wide, clues, children, onClose }) {
   const close = useUI((s) => s.closeOverlay);
-  const room = useGame((s) => s.currentRoom);
   const done = onClose || close;
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && done();
@@ -46,9 +60,7 @@ export function Device({ title, subtitle, tone = 'steel', wide, clues, children,
     <div className="overlay device-overlay" role="dialog" aria-modal="true" aria-label={title}>
       <div className={`device tone-${tone} ${wide ? 'wide' : ''}`}>
         <div className="device-head">
-          {room && <span className="device-num" aria-hidden="true">{String(room).padStart(2, '0')}</span>}
           <div className="device-titles">
-            {room && <span className="device-en" dir="ltr">{room === 8 ? 'CONTROL' : (ROOMS.find((r) => r.n === room) || {}).en}</span>}
             <strong>{title}</strong>
             {subtitle && <small>{subtitle}</small>}
           </div>
@@ -110,7 +122,7 @@ export function MatchBoard({ items, targets, solution, checkLabel = 'בדיקה'
   const check = () => {
     if (Object.keys(placed).length < targets.length) {
       sfx.buzz();
-      setMsg({ kind: 'error', text: 'עוד לא כל המקומות מלאים.' });
+      setMsg({ kind: 'error', text: 'עדיין יש מקומות ריקים.' });
       return;
     }
     const res = Object.fromEntries(targets.map((t) => [t.id, solution[t.id] === placed[t.id]]));
@@ -123,7 +135,7 @@ export function MatchBoard({ items, targets, solution, checkLabel = 'בדיקה'
     } else {
       sfx.buzz();
       const wrong = Object.values(res).filter((v) => !v).length;
-      setMsg({ kind: 'error', text: `${wrong === 1 ? 'אחד המקומות' : `${wrong} מקומות`} לא נכונים. תוכלו להזיז ולבדוק שוב.` });
+      setMsg({ kind: 'error', text: `${wrong === 1 ? 'אחד המקומות' : `${wrong} מקומות`} לא נכונים. אפשר לשנות את השיבוץ ולבדוק שוב.` });
       onWrong?.();
     }
   };
@@ -132,7 +144,7 @@ export function MatchBoard({ items, targets, solution, checkLabel = 'בדיקה'
   return (
     <div className="match">
       <div className="match-tray" aria-label="פריטים לשיבוץ">
-        {free.length === 0 && <p className="muted small">הכול במקום. אפשר עדיין להזיז לפני הבדיקה.</p>}
+        {free.length === 0 && <p className="muted small">כל הפריטים שובצו. עדיין אפשר לשנות את מיקומם לפני הבדיקה.</p>}
         {free.map((it) => (
           <button
             key={it.id}
@@ -182,14 +194,14 @@ export function MatchBoard({ items, targets, solution, checkLabel = 'בדיקה'
                   draggable
                   onDragStart={(e) => e.dataTransfer.setData('text/plain', item.id)}
                   onClick={() => unplace(t.id)}
-                  title="לחיצה מחזירה את הפריט"
+                  title="לחצו כדי להחזיר את הפריט"
                 >
                   {renderItem(item)}
                   {state === 'ok' && stampOnOk && <span className="stamp">אושר</span>}
                 </button>
               ) : (
-                <button type="button" className="drop-slot" onClick={() => picked && place(picked, t.id)} disabled={!picked} aria-label={picked ? 'לשים כאן' : 'מקום ריק'}>
-                  {picked ? 'לשים כאן' : ''}
+                <button type="button" className="drop-slot" onClick={() => picked && place(picked, t.id)} disabled={!picked} aria-label={picked ? 'הניחו כאן' : 'מקום ריק'}>
+                  {picked ? 'הניחו כאן' : ''}
                 </button>
               )}
             </div>

@@ -73,7 +73,7 @@ export function Scene() {
       <pointLight position={[0, 3.2, -1]} intensity={sent ? 14 : 6} distance={10} color={sent ? '#e8fff6' : '#cdb6ff'} />
       <pointLight ref={glitchLight} position={[0, 2.4, -2.2]} intensity={0} distance={6} color="#FFB547" />
       <Screens failed={failed} sent={sent} />
-      <Interactable label="עמדת השליחה: לשלוח את הקובץ" standpoint="console" onActivate={() => open('send')}>
+      <Interactable label={sent ? 'עמדת השליחה. הקובץ כבר נשלח' : 'עמדת השליחה. לחצו כדי לשלוח את הקובץ'} standpoint="console" onActivate={() => open('send')}>
         <group position={[0, 0, -1.3]}>
           <Cyl p={[0, 0.5, 0]} a={[0.55, 0.65, 1.0, 40]} c="#2e2640" m={0.7} r={0.35} />
           <Cyl p={[0, 1.02, 0]} a={[0.72, 0.72, 0.05, 40]} c="#cfd5db" m={0.85} r={0.25} />
@@ -140,8 +140,8 @@ function SendOverlay() {
   };
 
   return (
-    <Device title="שליחת הקובץ" subtitle="תיבת הדואר של נועה · 23:59" tone="violet" clues={failed ? ['r7-email'] : undefined}>
-      <form className="mail" onSubmit={send}>
+    <Device title="שליחת הקובץ" subtitle="תיבת הדואר של נועה · 23:59" tone="violet" clues={failed && !sent ? ['r7-email'] : undefined}>
+      <form className={`mail ${failed && !sent ? 'fixing' : ''}`} onSubmit={send}>
         <div className="mail-row">
           <label htmlFor="mail-to">אל</label>
           <input id="mail-to" ref={input} dir="ltr" value={to} readOnly={!failed || sent} onChange={(e) => { setTo(e.target.value); setMsg(null); }} className={failed && !sent ? 'editable' : ''} autoComplete="off" spellCheck={false} />
@@ -150,9 +150,9 @@ function SendOverlay() {
         <div className="mail-row"><span>קובץ</span><b className="attach">עבודה_סופית.pdf</b></div>
         <p className="mail-body">שלום ד״ר לוי, מצורפת העבודה. תודה, נועה</p>
         {failed && !sent && (
-          <p className="muted small">
-            אפשר לתקן את הכתובת בשדה ״אל״.{' '}
-            {hasCard ? 'הכרטיס של סגל הקורס מחכה בצד, להשוואה.' : 'הכתובת הנכונה מופיעה על כרטיס סגל הקורס בקבלה (שכבה 7).'}
+          <p className="mail-fix">
+            נועה הקלידה כתובת שגויה. מצאו את הטעות ותקנו אותה בשדה ״אל״.
+            {!hasCard && ' הכתובת הנכונה מופיעה בכרטיס סגל הקורס בשכבה 7.'}
           </p>
         )}
         <div className="device-actions">

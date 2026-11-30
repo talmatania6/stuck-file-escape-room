@@ -73,7 +73,7 @@ export function SettingsPanel() {
         <div className="device-head">
           <div>
             <strong>הגדרות</strong>
-            <small>נשמרות בדפדפן הזה</small>
+            <small>ההגדרות נשמרות בדפדפן הזה</small>
           </div>
           <button type="button" className="icon-btn" onClick={close} aria-label="סגירת ההגדרות">
             <IconClose />
@@ -95,8 +95,8 @@ export function SettingsPanel() {
             />
             <p className="set-note">
               {mouse
-                ? 'לוחצים על המסך כדי לנעול את העכבר למבט. מכוונים עם הנקודה שבמרכז ולוחצים כדי להפעיל חפץ. Esc משחרר את העכבר.'
-                : 'לוחצים וגוררים כדי להסתובב. לוחצים על חפץ כדי להפעיל אותו.'}
+                ? 'לחצו על המסך כדי לשלוט בכיוון המבט באמצעות העכבר. כוונו את הנקודה שבמרכז המסך אל חפץ ולחצו כדי להפעיל אותו. Esc משחרר את סמן העכבר.'
+                : 'לחצו וגררו את המסך כדי להסתובב. לחצו על חפץ כדי להפעיל אותו.'}
             </p>
           </div>
           <div className="set-row">
@@ -128,7 +128,7 @@ export function SettingsPanel() {
               onChange={(v) => st.update({ quality: v, autoQuality: false })}
               options={Object.entries(QUALITY).map(([value, q]) => ({ value, label: q.label }))}
             />
-            <p className="set-note">אם המשחק איטי, כדאי לבחור ״רגילה״ או ״חסכונית״. ״מקסימלית״ מוסיפה צללי מגע, ומתאימה רק למחשב חזק.</p>
+            <p className="set-note">אם המשחק עובד לאט, כדאי לבחור באיכות ״רגילה״ או ״חסכונית״. האיכות ״מקסימלית״ מוסיפה צללי מגע ומתאימה רק למחשבים חזקים.</p>
           </div>
           <div className="set-row">
             <span className="set-label">התאמה אוטומטית</span>
@@ -156,7 +156,7 @@ export function SettingsPanel() {
           <section className="set-group">
             <h3>המשחק</h3>
             <div className="set-row">
-              <span className="set-label">להתחיל את כל המשחק מההתחלה</span>
+              <span className="set-label">איפוס ההתקדמות והתחלת משחק חדש</span>
               <button type="button" className="btn warn small" onClick={() => { close(); useUI.getState().setResetOpen(true); }}>התחלה מחדש</button>
             </div>
           </section>
@@ -164,7 +164,7 @@ export function SettingsPanel() {
 
         <div className="device-actions">
           <button type="button" className="btn" onClick={close}>סיום</button>
-          <button type="button" className="btn ghost" onClick={() => st.reset()}>איפוס לברירת המחדל</button>
+          <button type="button" className="btn ghost" onClick={() => st.reset()}>שחזור הגדרות ברירת המחדל</button>
         </div>
       </div>
     </div>
@@ -185,5 +185,5 @@ export function ViewHint() {
   if (locked) return <div className={`crosshair ${hovered ? 'on' : ''}`} aria-hidden="true" />;
   if (busy || settings || everLocked) return null;
   if (hubGuideOpen) return null; // the hall guide already says how to look
-  return <div className="lock-hint" role="status">לחצו על המסך כדי להסתכל עם העכבר · <kbd>Esc</kbd> משחרר</div>;
+  return <div className="lock-hint" role="status">לחצו על המסך והזיזו את העכבר כדי להסתכל סביב · <kbd>Esc</kbd> משחרר את סמן העכבר</div>;
 }

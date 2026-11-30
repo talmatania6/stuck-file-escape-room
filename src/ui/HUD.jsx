@@ -5,7 +5,6 @@ import { layerLabel } from '../game/rooms';
 import { setMuted, setTension } from '../audio/audio';
 import { doorPos } from '../hub/HubScene';
 import { IconBack, IconBook, IconCompass, IconMore, IconMute, IconRestart, IconSound } from './Icons';
-import { LayerVideoButton } from './LayerVideo';
 import { IconGear } from './Settings';
 import { usePointer } from '../game/settings';
 
@@ -29,7 +28,7 @@ export function Timer() {
   }, [level]);
   if (game.practice) return <span className="timer practice">מצב תרגול</span>;
   return (
-    <span className={`timer ${rem < 5 * 60000 ? 'urgent' : ''}`} role="timer" aria-label={`זמן שנותר ${formatTime(rem)}`}>
+    <span className={`timer ${rem < 5 * 60000 ? 'urgent' : ''}`} role="timer" aria-label={`הזמן שנותר: ${formatTime(rem)}`}>
       {formatTime(rem)}
     </span>
   );
@@ -63,7 +62,7 @@ export function SettingsButtons() {
             <IconGear /><span>הגדרות</span>
           </button>
           <button type="button" role="menuitem" className="danger" onClick={() => { setOpen(false); useUI.getState().setResetOpen(true); }}>
-            <IconRestart /><span>להתחיל מחדש</span>
+            <IconRestart /><span>משחק חדש</span>
           </button>
         </div>
       )}
@@ -77,7 +76,7 @@ export function FileProgress() {
   const k = solved.filter((n) => n <= 7).length;
   const next = [1, 2, 3, 4, 5, 6, 7].find((n) => !solved.includes(n));
   return (
-    <div className="file-progress" role="img" aria-label={`הקובץ של נועה: ${k} מתוך 7 שכבות תוקנו`} title={`הקובץ של נועה · ${k}/7 שכבות`}>
+    <div className="file-progress" role="img" aria-label={`הקובץ של נועה: תוקנו ${k} מתוך 7 שכבות`} title={`הקובץ של נועה · ${k}/7 שכבות`}>
       {[1, 2, 3, 4, 5, 6, 7].map((n) => (
         <span key={n} className={`fp-dot ${solved.includes(n) ? 'on' : ''} ${n === next ? 'next' : ''}`} />
       ))}
@@ -114,6 +113,7 @@ export function HUD({ room }) {
   const lookAt = useUI((s) => s.lookAt);
   const solved = useGame((s) => s.solved);
   const next = [1, 2, 3, 4, 5, 6, 7].find((k) => !solved.includes(k));
+  const coreAction = useUI((s) => s.coreAction);
   const inRoom = Boolean(room);
   return (
     <header className="hud">
@@ -124,19 +124,24 @@ export function HUD({ room }) {
           </button>
         )}
         <div className="hud-title">
-          <span className="hud-kicker">{inRoom ? (room.n === 8 ? 'LAYER 08 · CONTROL' : `${layerLabel(room.n)} · ${room.en}`) : 'אולם הליבה'}</span>
+          <span className="hud-kicker">{inRoom ? (room.n === 8 ? 'CONTROL ROOM' : `${layerLabel(room.n)} · ${room.en}`) : 'אולם הליבה'}</span>
           <strong>{inRoom ? (room.n === 8 ? 'הצעד האחרון' : room.he) : next ? `הדלת הבאה: ${layerLabel(next)}` : 'כל השכבות תקינות'}</strong>
           <FileProgress />
         </div>
       </div>
       <div className="hud-actions">
+        {!inRoom && !next && coreAction && (
+          <button type="button" className="hud-btn compass-btn send-btn" onClick={coreAction}>
+            <IconCompass />
+            <span>לשלוח את הקובץ</span>
+          </button>
+        )}
         {!inRoom && next && (
           <button type="button" className="hud-btn compass-btn" onClick={() => lookAt(doorPos(next))}>
             <IconCompass />
             <span>לדלת הפעילה</span>
           </button>
         )}
-        {inRoom && room.n <= 7 && <LayerVideoButton n={room.n} />}
         <HintButton />
         <JournalButton />
         <Timer />

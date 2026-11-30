@@ -29,7 +29,7 @@ function outlineMeshes(root) {
  * a pointer cursor, a short label, and on click it walks the camera to its
  * standpoint (if given) and runs onActivate.
  */
-export function Interactable({ label, onActivate, standpoint, enabled = true, children, ...props }) {
+export function Interactable({ label, onActivate, standpoint, enabled = true, glow = 1, children, ...props }) {
   const ref = useRef();
   const [hover, setHover] = useState(false);
   const { gl } = useThree();
@@ -46,14 +46,14 @@ export function Interactable({ label, onActivate, standpoint, enabled = true, ch
       if (!o.userData._base) o.userData._base = { c: m.emissive.clone(), i: m.emissiveIntensity };
       if (hover && enabled) {
         m.emissive.set(HIGHLIGHT);
-        m.emissiveIntensity = outlined ? 0.05 : 0.22; // no outline on lighter levels: a clearer tint instead
+        m.emissiveIntensity = (outlined ? 0.05 : 0.22) * glow; // no outline on lighter levels: a clearer tint instead; `glow` tones it down on pale objects
       } else {
         m.emissive.copy(o.userData._base.c);
         m.emissiveIntensity = o.userData._base.i;
       }
     });
     hoverOutline.objects = hover && enabled ? outlineMeshes(ref.current) : hoverOutline.objects.filter((o) => !isInside(o, ref.current));
-  }, [hover, enabled, outlined]);
+  }, [hover, enabled, outlined, glow]);
 
   useEffect(() => () => { if (ref.current) hoverOutline.objects = hoverOutline.objects.filter((o) => !isInside(o, ref.current)); }, []);
 

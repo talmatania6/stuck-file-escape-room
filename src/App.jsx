@@ -8,7 +8,7 @@ import { Fade, HoverLabel, TimeUp } from './ui/Panels';
 import { Admin } from './ui/Admin';
 import { SettingsPanel } from './ui/Settings';
 import { AppBoundary } from './engine/SafeCanvas';
-import { Toast } from './ui/Toast';
+import { Toast, ClueNote } from './ui/Toast';
 import { HintPanel } from './ui/Hint';
 import { ResetConfirm } from './ui/ResetConfirm';
 import { stopVoice } from './audio/voice';
@@ -51,6 +51,7 @@ export default function App() {
       <ResetConfirm />
       <LayerVideo />
       <Toast />
+      <ClueNote />
     </AppBoundary>
   );
 }
