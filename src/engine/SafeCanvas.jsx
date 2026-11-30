@@ -39,6 +39,18 @@ class SceneBoundary extends Component {
  * runs smoothly, and tells the player. Only when "automatic quality" is on.
  */
 let toldQuality = false;
+let pendingDown = false;
+// apply a waiting graphics step-down when the team goes through a door
+useGame.subscribe((g, prev) => {
+  if (!pendingDown || (g.screen === prev.screen && g.currentRoom === prev.currentRoom)) return;
+  pendingDown = false;
+  stepDownQuality();
+  logInfo('auto quality', `→ "${useSettings.getState().quality}" (on the way through a door)`);
+  if (!toldQuality && ['hub', 'room'].includes(g.screen)) {
+    toldQuality = true;
+    setTimeout(() => useUI.getState().toast('הגרפיקה הותאמה למחשב שלכם כדי שהמשחק יעבוד בצורה חלקה. אפשר לשנות את זה בהגדרות.'), 1500);
+  }
+});
 function AutoQuality() {
   // Watches the frame rate the whole time (not only at the start): every few seconds, if this
   // computer can't keep up, the graphics go one level down – until the game runs smoothly.
@@ -57,13 +69,11 @@ function AutoQuality() {
     const q = useSettings.getState().quality;
     const floor = { ultra: 50, high: 44, medium: 34 }[q];
     if (floor && fps < floor) {
-      stepDownQuality();
-      logInfo('auto quality', `${Math.round(fps)} fps on "${q}" → "${useSettings.getState().quality}"`);
-      // say it once per visit, and only in the hall or a room (never over the intro film or the opening screen)
-      if (!toldQuality && ['hub', 'room'].includes(useGame.getState().screen)) {
-        toldQuality = true;
-        useUI.getState().toast('הגרפיקה הותאמה למחשב שלכם כדי שהמשחק יעבוד בצורה חלקה. אפשר לשנות את זה בהגדרות.');
-      }
+      logInfo('auto quality', `${Math.round(fps)} fps on "${q}"`);
+      // changing the graphics level rebuilds shaders and effects, which can blank the view for
+      // a moment: in the hall or a room it waits for the next door (hidden by the fade)
+      if (['hub', 'room'].includes(useGame.getState().screen)) pendingDown = true;
+      else stepDownQuality();
     }
   });
   return null;

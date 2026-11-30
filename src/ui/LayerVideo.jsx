@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { IconClose, IconPlay } from './Icons';
 import { useGame, useUI } from '../game/store';
 import { ROOMS, layerLabel } from '../game/rooms';
-import { getCtx } from '../audio/audio';
+import { hushGame } from '../audio/audio';
 import { stopVoice } from '../audio/voice';
 
 const BASE = import.meta.env.BASE_URL;
@@ -30,15 +30,14 @@ export function LayerVideo() {
     try { document.exitPointerLock?.(); } catch { /* not locked */ }
     stopVoice();
     useGame.getState().pauseClock();
-    let ctx = null;
-    try { ctx = getCtx(); ctx.suspend?.(); } catch { /* no sound yet */ }
+    hushGame(true); // the game's music and sounds stop while the video plays
     closeBtn.current?.focus({ preventScroll: true });
     const onKey = (e) => e.key === 'Escape' && close();
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
       useGame.getState().resumeClock();
-      try { ctx?.resume?.(); } catch { /* ignore */ }
+      hushGame(false);
     };
   }, [n, close]);
   if (!n) return null;

@@ -24,9 +24,20 @@ export function getCtx() {
   return ctx;
 }
 
-export function setMuted(muted) {
+let mutedFlag = false;
+let hushed = false; // a layer video is playing: the game's music and sounds wait
+function applyMaster() {
   const c = getCtx();
-  master.gain.setTargetAtTime(muted ? 0 : 1, c.currentTime, 0.05);
+  master.gain.setTargetAtTime(mutedFlag || hushed ? 0 : 1, c.currentTime, 0.05);
+}
+export function setMuted(muted) {
+  mutedFlag = muted;
+  applyMaster();
+}
+/** Silence the game's music and effects (while a video plays) and bring them back afterwards. */
+export function hushGame(on) {
+  hushed = on;
+  if (ctx) applyMaster();
 }
 
 function tone({ freq = 440, type = 'sine', start, dur, vol = 0.3, attack = 0.01, release = 0.05, freqEnd, bus }) {

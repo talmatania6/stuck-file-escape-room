@@ -442,3 +442,6 @@ body.reduce-motion .clue-note { animation: none; }
 .order-list.chat .order-item:hover .order-grip { color: #fff; }
 .order-list.chat .order-item.dragging { z-index: 3; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 0 2px #ffb547; }
 .order-list.chat .order-item.dragging .order-grip { color: #ffb547; cursor: grabbing; }
+
+/* the room's name card sits at the top, so Ping's speech bubble never covers it */
+.room-title { justify-content: flex-start; padding-top: 138px; }
