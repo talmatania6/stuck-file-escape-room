@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useGame, useUI } from '../game/store';
+import { useClockHold } from '../game/clockHold';
 
 /**
  * Highlights one element on screen: dims everything else, rings the element,
@@ -25,6 +26,7 @@ function Spotlight({ selector, title, text, step, total, onNext, onSkip, nextLab
     measure();
     return () => cancelAnimationFrame(raf);
   }, [selector]);
+  useClockHold(Boolean(rect));
   if (!rect) return null;
   const pad = 8;
   const below = rect.y + rect.height + 200 < window.innerHeight;

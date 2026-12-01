@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useGame, useUI } from '../game/store';
 import { IconHand, IconMouse, IconSearch } from './Icons';
 import { useSettings } from '../game/settings';
+import { useClockHold } from '../game/clockHold';
 
 /** Coach marks inside the first room: turn around, then click something. */
 export function Tutorial() {
@@ -20,6 +21,7 @@ export function Tutorial() {
     const t = setTimeout(finish, 45000); // never nag forever
     return () => clearTimeout(t);
   }, [done, finish]);
+  useClockHold(!done && !busy);
   if (done || busy) return null;
   const content = [
     { icon: <IconMouse />, text: useSettings.getState().controlMode === 'mouse' ? 'לחצו על המסך והזיזו את העכבר כדי להסתובב. נסו להביט גם לאחור.' : 'גררו את המסך כדי להסתובב. נסו להביט גם לאחור.' },

@@ -29,7 +29,8 @@ export function Timer() {
   }, [level]);
   if (game.practice) return <span className="timer practice">מצב תרגול</span>;
   return (
-    <span className={`timer ${rem < 5 * 60000 ? 'urgent' : ''}`} role="timer" aria-label={`הזמן שנותר: ${formatTime(rem)}`}>
+    <span className={`timer ${rem < 5 * 60000 ? 'urgent' : ''}${game.pauseAt ? ' held' : ''}`} role="timer" aria-label={`הזמן שנותר: ${formatTime(rem)}${game.pauseAt ? ' (השעון עוצר)' : ''}`} title={game.pauseAt ? 'השעון עוצר בזמן ההסבר' : undefined}>
+      {game.pauseAt && <span className="timer-held" aria-hidden="true">❚❚</span>}
       {formatTime(rem)}
     </span>
   );

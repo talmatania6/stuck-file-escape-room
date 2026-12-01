@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useGame, useUI } from '../game/store';
 import { useSettings, usePointer } from '../game/settings';
 import { IconCompass, IconMouse } from './Icons';
+import { useClockHold } from '../game/clockHold';
 
 /**
  * First time in the hall: three things you need – look, walk, go through a door.
@@ -18,7 +19,9 @@ export function HubGuide() {
     const t = setTimeout(() => setShow(true), 1200);
     return () => clearTimeout(t);
   }, []);
-  if (done || busy || settings || !show) return null;
+  const visible = !(done || busy || settings || !show);
+  useClockHold(visible);
+  if (!visible) return null;
   return (
     <aside className="hub-guide" role="note" aria-label="איך מתמצאים במשחק">
       <div className="hg-item">

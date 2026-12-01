@@ -8,6 +8,7 @@ import { IconBulb, IconClose, IconFile } from './Icons';
 import { usePointer } from '../game/settings';
 import { logWarn } from '../game/log';
 import { NotesField } from './Device';
+import { useClockHold } from '../game/clockHold';
 
 /* ------------------------------------------------------------------ */
 /* "נתקענו?" – free clarifications from the companion + paid Glitch hints */
@@ -232,6 +233,7 @@ export function SuccessCard({ roomN, onBack }) {
     const t = setTimeout(() => playVoice(room.learn, { who: 'card' }), 900);
     return () => { clearTimeout(t); stopVoice('card'); };
   }, [open, room.learn]);
+  useClockHold(open && roomN !== 8);
   if (!open || roomN === 8) return null;
   return (
     <div className="success" role="dialog" aria-label="השכבה תוקנה">

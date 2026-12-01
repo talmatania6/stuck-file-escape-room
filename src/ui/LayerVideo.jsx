@@ -7,6 +7,7 @@ import { useGame, useUI } from '../game/store';
 import { ROOMS, layerLabel } from '../game/rooms';
 import { hushGame } from '../audio/audio';
 import { stopVoice } from '../audio/voice';
+import { useClockHold } from '../game/clockHold';
 
 const BASE = import.meta.env.BASE_URL;
 export const layerVideo = (n) => `${BASE}videos/layer${n}.mp4`;
@@ -29,17 +30,16 @@ export function LayerVideo() {
     if (!n) return undefined;
     try { document.exitPointerLock?.(); } catch { /* not locked */ }
     stopVoice();
-    useGame.getState().pauseClock();
     hushGame(true); // the game's music and sounds stop while the video plays
     closeBtn.current?.focus({ preventScroll: true });
     const onKey = (e) => e.key === 'Escape' && close();
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
-      useGame.getState().resumeClock();
       hushGame(false);
     };
   }, [n, close]);
+  useClockHold(Boolean(n));
   if (!n) return null;
   const room = ROOMS.find((r) => r.n === n);
   return (

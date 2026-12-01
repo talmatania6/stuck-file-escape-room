@@ -913,3 +913,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 .lv-head .btn { display: inline-flex; align-items: center; gap: 6px; }
 .lv-video { width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 140px); border-radius: 16px; background: #000; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); }
 @media (max-width: 720px) { .lv-paused { display: none; } }
+
+/* the clock waits while an explanation or a video is on screen */
+.timer.held { opacity: 0.75; }
+.timer-held { font-size: 0.55em; margin-inline-end: 6px; vertical-align: middle; letter-spacing: -1px; color: var(--accent-cyan, #43d9e8); }
